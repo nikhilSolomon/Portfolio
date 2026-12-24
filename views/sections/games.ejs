@@ -22,6 +22,22 @@
           <div class="cta"><a class="btn primary" href="<%= g.url %>" target="_blank" rel="noopener"><span>Source on GitHub ↗</span></a></div>
         </div>
       </article>
+      <% if (features.playground && g.name === 'nk_bodyguard') { %>
+      <div class="pg rv" id="playground">
+        <div class="pg-head"><span class="pill">Playground</span><h3>Try the squad logic</h3><p>A browser mock of how <%= g.name %> behaves in game, using the tier values from its <code>config.lua</code>. Click the field to walk, drag a guard to edit the formation, then call in trouble.</p></div>
+        <div class="pg-body">
+          <canvas aria-label="Top-down view of you, your guards and any hostiles"></canvas>
+          <div class="pg-ctl">
+            <label class="sl"><span>Guards</span><input type="range" id="pgCount" min="1" max="6" value="4"><output>4</output></label>
+            <label class="fld"><span>Contract tier</span><select id="pgTier"><option value="rookie">Rookie · $2,500</option><option value="pro">Professional · $7,500</option><option value="elite" selected>Elite · $15,000</option><option value="heavy">Heavy Gunner · $25,000</option></select></label>
+            <label class="fld"><span>Formation</span><select id="pgForm"><option value="wedge">Wedge</option><option value="line">Line</option><option value="circle">Circle</option><option value="column">Column</option></select></label>
+            <div class="pg-btns"><button class="btn" id="pgHold" aria-pressed="false"><span>Hold position</span></button><button class="btn primary" id="pgFoe"><span>Spawn hostile</span></button></div>
+            <p class="pg-stat mono" id="pgStat"></p>
+            <p class="pg-log" id="pgLog" role="status">Click anywhere on the field to move.</p>
+          </div>
+        </div>
+      </div>
+      <% } %>
       <% if (rest.length) { %>
       <div class="minis rv"><% rest.forEach(m => { %>
         <a class="mini" href="<%= m.url %>" target="_blank" rel="noopener" data-repo="<%= m.name %>"><b><%= m.name %></b><span><%= m.description || 'FiveM server script.' %></span><span class="meta"><span class="lang"><i style="background:<%= h.color(m.language) %>"></i><%= m.language || 'Code' %></span><span data-stars>★ <%= m.stars %></span><time data-ago datetime="<%= m.pushed_at %>"><%= h.month(m.pushed_at) %></time></span></a>

@@ -66,9 +66,22 @@ export async function syncGithub() {
       shots: game ? findShots(r, paths) : [], points: extra.points || []
     });
   }
+  // Recent activity: commits in these repos over the last 26 weeks, for the heatmap and the "latest commits" list.
+  const since = new Date(Date.now() - 26 * 7 * 864e5).toISOString(), days = {}, commits = []; let failed = 0;
+  for (const r of raw) {
+    if (!repos.some(x => x.name === r.name)) continue;
+    try {
+      for (const c of await api(`/repos/${r.full_name}/commits?since=${since}&per_page=100`)) {
+        const d = c.commit.author.date; days[d.slice(0, 10)] = (days[d.slice(0, 10)] || 0) + 1;
+        commits.push({ repo: r.name, msg: c.commit.message.split('\n')[0].slice(0, 100), date: d, url: c.html_url });
+      }
+    } catch { failed++; }
+  }
+  commits.sort((a, b) => new Date(b.date) - new Date(a.date));
   const data = {
     user: { login: user.login, name: user.name || user.login, avatar: user.avatar_url, url: user.html_url, followers: user.followers, public_repos: user.public_repos, since: user.created_at },
-    repos, synced_at: new Date().toISOString()
+    // If GitHub refused the commit requests (rate limit), keep the activity from the last good sync rather than showing none.
+    repos, activity: failed && !commits.length && githubData().activity ? githubData().activity : { weeks: 26, total: commits.length, days, commits: commits.slice(0, 12) }, synced_at: new Date().toISOString()
   };
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
   fs.writeFileSync(FILE, JSON.stringify(data, null, 2) + '\n');

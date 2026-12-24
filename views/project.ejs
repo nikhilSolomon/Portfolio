@@ -17,7 +17,7 @@
         <% if (p.team) { %><div><span class="mono">Team</span><b><%= p.team %></b></div><% } %>
         <% if (p.duration) { %><div><span class="mono">Duration</span><b><%= p.duration %></b></div><% } %>
         <% if (p.result_value) { %><div><span class="mono">Outcome</span><b class="accent"><%= p.result_value %></b><small><%= p.result_label %></small></div><% } %>
-        <div class="tags"><% p.tags.forEach(t => { %><span class="tag"><%= t %></span><% }) %></div>
+        <div class="tags"><% p.tags.forEach(t => { %><a class="tag" href="/?tag=<%= encodeURIComponent(t) %>#work" title="More work tagged <%= t %>"><%= t %></a><% }) %></div>
         <% const L = p.links || {}; if (L.live || L.repo || L.paper) { %>
         <div class="cta">
           <% if (L.live) { %><a class="btn" href="<%= L.live %>" target="_blank" rel="noopener"><span>Live site ↗</span></a><% } %>

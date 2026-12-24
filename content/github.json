@@ -18,7 +18,7 @@
       "stars": 0,
       "forks": 0,
       "topics": [],
-      "pushed_at": "2026-12-24T13:12:48Z",
+      "pushed_at": "2026-12-24T13:34:17Z",
       "created_at": "2024-12-19T05:50:50Z",
       "kind": "repo",
       "demo": "",
@@ -235,5 +235,93 @@
       "points": []
     }
   ],
-  "synced_at": "2026-12-24T13:32:07.726Z"
+  "activity": {
+    "weeks": 26,
+    "total": 22,
+    "days": {
+      "2026-12-24": 5,
+      "2026-09-21": 2,
+      "2026-10-28": 1,
+      "2026-10-25": 4,
+      "2026-09-30": 1,
+      "2026-09-29": 1,
+      "2026-10-07": 7,
+      "2026-10-06": 1
+    },
+    "commits": [
+      {
+        "repo": "Portfolio",
+        "msg": "Add 404 suggestions, image sizes and trailing-slash project URLs",
+        "date": "2026-12-24T13:34:14Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/d7a2ee698d6881472e16b3f455dbf6b4634fb5ca"
+      },
+      {
+        "repo": "Portfolio",
+        "msg": "Version asset URLs per build so deploys are not held back by caches",
+        "date": "2026-12-24T13:12:46Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/48aa661a4774a910869d394ef35a3ef10e6addcb"
+      },
+      {
+        "repo": "Portfolio",
+        "msg": "Add visitor analytics to the site and admin",
+        "date": "2026-12-24T13:09:16Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/ebcc07c38722cf069cd9b2e2709598cf9be58745"
+      },
+      {
+        "repo": "Portfolio",
+        "msg": "Add an instant preview to the admin",
+        "date": "2026-12-24T12:08:08Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/e176cc6816c054e754c6c19806b4ce50e70402fc"
+      },
+      {
+        "repo": "Portfolio",
+        "msg": "Redesign the site and add an online admin backed by Supabase",
+        "date": "2026-12-24T11:43:12Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/9f5c157e986f6342e8491713a6852c28ca388cc9"
+      },
+      {
+        "repo": "BrightBar",
+        "msg": "BrightBar: menu bar brightness control for external and built-in displays",
+        "date": "2026-10-28T05:44:31Z",
+        "url": "https://github.com/nikhilSolomon/BrightBar/commit/3082ca3d47404abb9672e12a8cc4b55cd3454def"
+      },
+      {
+        "repo": "Nudge",
+        "msg": "Store sync session in a 0600 file instead of the Keychain",
+        "date": "2026-10-25T16:58:19Z",
+        "url": "https://github.com/nikhilSolomon/Nudge/commit/fc8e91e6e98e14a285dc48893dfef30857675fa6"
+      },
+      {
+        "repo": "Nudge",
+        "msg": "Sync by server-side synced_at so old or offline edits are never skipped",
+        "date": "2026-10-25T16:54:51Z",
+        "url": "https://github.com/nikhilSolomon/Nudge/commit/2528b35710c8a4636a564bb124ab2d4e33e98b00"
+      },
+      {
+        "repo": "Nudge",
+        "msg": "Support Supabase publishable keys; send bearer only when signed in",
+        "date": "2026-10-25T16:43:20Z",
+        "url": "https://github.com/nikhilSolomon/Nudge/commit/bc546e23b65762b18e5bdc7a8434199bc15e5a03"
+      },
+      {
+        "repo": "Nudge",
+        "msg": "Add Android app and cross-device sync via Supabase",
+        "date": "2026-10-25T16:34:47Z",
+        "url": "https://github.com/nikhilSolomon/Nudge/commit/1e985dcda3c7d92c653a2d1b20577081c2511deb"
+      },
+      {
+        "repo": "nk_bodyguard",
+        "msg": "Add panel screenshots to the README",
+        "date": "2026-10-07T16:19:51Z",
+        "url": "https://github.com/nikhilSolomon/nk_bodyguard/commit/ba3f3acd966991bbbbd01dc962e601ae8c181974"
+      },
+      {
+        "repo": "nk_bodyguard",
+        "msg": "Give a clear message when the manifest has not been refreshed",
+        "date": "2026-10-07T16:11:28Z",
+        "url": "https://github.com/nikhilSolomon/nk_bodyguard/commit/4dc31c9919af428188e94c2ccd0c9cb7cdcc3dfb"
+      }
+    ]
+  },
+  "synced_at": "2026-12-24T14:02:29.252Z"
 }

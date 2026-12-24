@@ -6,6 +6,25 @@
         <h2>Everything on <em>GitHub.</em></h2>
         <p>Not a hand-picked list. Push a new repo and it lands here on its own.</p>
       </header>
+      <% const act = gh.activity; if (features.activity && act && act.total) {
+        const shown = new Set(gh.repos.map(r => r.name)), latest = (act.commits || []).filter(c => shown.has(c.repo)).slice(0, 5);
+        const now = new Date(), today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()), start = today - ((act.weeks - 1) * 7 + new Date(today).getUTCDay()) * 864e5;
+        const cells = []; let top = 0; for (let t = start; t <= today; t += 864e5) { const k = new Date(t).toISOString().slice(0, 10), n = act.days[k] || 0; top = Math.max(top, n); cells.push({ k, n }); }
+        const level = (n) => n ? Math.min(4, Math.ceil(n / Math.max(1, top) * 4)) : 0;
+        const nice = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); %>
+      <div class="act rv">
+        <div class="act-map">
+          <span class="mono"><%= act.total %> commits in the last <%= act.weeks %> weeks</span>
+          <div class="heat" role="img" aria-label="Commit activity: <%= act.total %> commits in the last <%= act.weeks %> weeks, busiest day <%= top %>"><% cells.forEach(c => { %><i class="l<%= level(c.n) %>" title="<%= c.n ? c.n + (c.n === 1 ? ' commit' : ' commits') : 'No commits' %> on <%= nice(c.k) %>"></i><% }) %></div>
+          <div class="heat-key"><span><%= nice(cells[0].k) %></span><span class="heat-scale">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span><span>Today</span></div>
+        </div>
+        <% if (latest.length) { %>
+        <ol class="act-log" aria-label="Latest commits">
+          <% latest.forEach(c => { %><li><a href="<%= c.url %>" target="_blank" rel="noopener"><span class="pill"><%= c.repo %></span><span class="act-msg"><%= c.msg %></span><time data-ago datetime="<%= c.date %>"><%= nice(c.date.slice(0, 10)) %></time></a></li><% }) %>
+        </ol>
+        <% } %>
+      </div>
+      <% } %>
       <div class="win rv">
         <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">~/github/<%= gh.user.login %> <span class="dim">— <span id="repoCount"><%= gh.repos.length %></span> items</span></span><span class="win-sync mono" id="winSync">snapshot</span></div>
         <div class="win-tools" id="filters" role="group" aria-label="Filter by language">

@@ -129,6 +129,7 @@ function layoutTab() {
   known.forEach(id => { if (!list.some(s => s.id === id)) list.push({ id, on: true }); });
   site.sections = list;
   site.look = { palette: 'ember', picker: true, ...(site.look || {}) };
+  site.features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, ...(site.features || {}) };
   const box = h('div', { class: 'rows' });
   const draw = () => put(box, list.map((s, i) => h('div', { class: 'line' + (s.on ? '' : ' off') },
     h('label', { class: 'chk grow' }, h('input', { type: 'checkbox', checked: s.on, onchange: e => { s.on = e.target.checked; draw(); } }), C.sections[s.id]),
@@ -138,7 +139,14 @@ function layoutTab() {
     group('Home page sections', h('p', { class: 'help' }, 'Untick to hide a section. The order here is the order on the page and in the menu bar. Side projects, FiveM and Repos also disappear on their own when GitHub has nothing for them.'), box),
     group('Look',
       h('div', { class: 'grid2' }, field(site, ['look.palette', 'Default colour theme', 'select', (C.palettes || []).map(p => [p, p[0].toUpperCase() + p.slice(1)])])),
-      field(site, ['look.picker', 'Let visitors change the accent colour from the menu bar', 'bool'])));
+      field(site, ['look.picker', 'Let visitors change the accent colour from the menu bar', 'bool'])),
+    group('Extras',
+      h('p', { class: 'help' }, 'Optional touches. Untick any you do not want on the site.'),
+      field(site, ['features.activity', 'GitHub activity: commit heatmap and latest commits above the repo list', 'bool']),
+      field(site, ['features.spotlight', 'Spotlight search: a search button in the menu bar, also opened with ⌘K or /', 'bool']),
+      field(site, ['features.commitNote', 'Notification with your latest commit, shown once per visit on the home page', 'bool']),
+      field(site, ['features.playground', 'FiveM playground under the featured script (nk_bodyguard only)', 'bool']),
+      field(site, ['features.terminal', 'Hidden terminal, opened with the ` key', 'bool'])));
 }
 
 function reposTab() {

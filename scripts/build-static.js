@@ -38,7 +38,7 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
 // Browsers and Cloudflare cache assets for hours; a per-build version on their URLs makes every deploy show up at once.
 const ver = Date.now().toString(36);
-const stamp = (html) => html.replace(/(href|src)="(\/(?:site|admin\/admin|admin\/config)\.(?:css|js))"/g, `$1="$2?v=${ver}"`);
+const stamp = (html) => html.replace(/(href|src)="(\/(?:site|extras|admin\/admin|admin\/config)\.(?:css|js))"/g, `$1="$2?v=${ver}"`);
 const site = getSite(), list = projects.all();
 await write('index.html', stamp(await render('site', homeLocals(siteUrl))));
 for (const p of list) await write(`work/${p.slug}/index.html`, stamp(await render('project', projectLocals(p, siteUrl))));
@@ -77,7 +77,7 @@ await fs.copyFile(await ogImage({ key: 'default', name: site.name, title: site.h
 for (const p of list) await fs.copyFile(await ogImage({ key: p.slug, name: site.name, title: p.title, kicker: p.kicker, version: v }), path.join(out, 'og', `${p.slug}.png`));
 
 // Public assets (without the old server-side admin panel) and locally uploaded images
-for (const f of ['site.css', 'site.js']) await fs.copyFile(path.join(root, 'public', f), path.join(out, f));
+for (const f of ['site.css', 'site.js', 'extras.js']) await fs.copyFile(path.join(root, 'public', f), path.join(out, f));
 for (const dir of [path.join(DATA_DIR, 'uploads'), path.join(root, 'content', 'uploads')]) {
   try { await fs.cp(dir, path.join(out, 'uploads'), { recursive: true, filter: s => !s.endsWith('.gitkeep') }); } catch {}
 }

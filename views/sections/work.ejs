@@ -6,9 +6,17 @@
         <h2>Selected work, in <em><%= projects.length %> chapters.</em></h2>
         <p>Product engineering at Zoho and earlier freelance work. Each one opens a short case study.</p>
       </header>
+      <% const tagCount = {}; projects.forEach(p => (p.tags || []).forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+         const tags = Object.entries(tagCount).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12); if (tags.length > 1) { %>
+      <div class="tagbar rv" id="workTags" role="group" aria-label="Filter case studies by technology">
+        <button class="chip on" data-tag="" aria-pressed="true">All</button>
+        <% tags.forEach(([t, n]) => { %><button class="chip" data-tag="<%= t %>" aria-pressed="false"><%= t %> <small><%= n %></small></button><% }) %>
+        <span class="tag-count" id="workCount" role="status"></span>
+      </div>
+      <% } %>
       <ol class="work rv">
         <% projects.forEach((p, i) => { %>
-        <li><a href="/work/<%= p.slug %>/" data-slug="<%= p.slug %>">
+        <li data-tags="<%= (p.tags || []).join('|') %>"><a href="/work/<%= p.slug %>/" data-slug="<%= p.slug %>">
           <span class="n mono"><%= h.pad(i + 1) %></span>
           <span class="t"><%= p.title %></span>
           <span class="s"><%= p.summary %></span>

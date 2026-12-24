@@ -45,7 +45,9 @@ export function buildShell({ site, projects, github, sb = null }) {
     month: (d) => new Date(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }),
     pad: (n) => String(n).padStart(2, '0')
   };
-  return { site, gh, projects, sections, nav: sections.map(id => ({ id, label: SECTIONS[id] })), look, h, sb };
+  // Optional extras, each of which the admin can switch off.
+  const features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, ...(site.features || {}) };
+  return { site, gh, projects, sections, features, nav: sections.map(id => ({ id, label: SECTIONS[id] })), look, h, sb };
 }
 
 export function homeData(s, siteUrl) {
