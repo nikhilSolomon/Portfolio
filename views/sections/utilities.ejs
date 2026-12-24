@@ -1,0 +1,29 @@
+  <% if ((gh.utilities || []).length) { %>
+  <section id="utilities">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <span class="mono"><%= num %> / After hours</span>
+        <h2>Side projects that live in the <em>menu bar.</em></h2>
+        <p>Outside the day job I build small open source Mac apps for problems I ran into myself. Each card is read straight from its GitHub repo, and each app has a working demo in the bar at the top.</p>
+      </header>
+      <div class="utils">
+        <% (gh.utilities || []).forEach(u => { %>
+        <article class="util rv" data-repo="<%= u.name %>">
+          <div class="util-art">
+            <span class="app-ic"><% if (u.icon) { %><img src="<%= u.icon %>" alt="<%= u.name %> app icon" loading="lazy"><% } else { %><b><%= u.name[0] %></b><% } %></span>
+          </div>
+          <div class="util-body">
+            <h3><%= u.name %></h3>
+            <p><%= u.description || 'A small macOS utility.' %></p>
+            <div class="meta"><span class="lang"><i style="background:<%= h.color(u.language) %>"></i><%= u.language || 'Code' %></span><span data-stars>★ <%= u.stars %></span><span>updated <time data-ago datetime="<%= u.pushed_at %>"><%= h.month(u.pushed_at) %></time></span></div>
+            <div class="cta">
+              <button class="btn primary" data-pop="pop-<%= u.name %>"><span><%= u.demo ? 'Try it ↑' : 'Details ↑' %></span></button>
+              <a class="btn" href="<%= u.url %>" target="_blank" rel="noopener"><span>Source ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>

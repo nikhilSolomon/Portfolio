@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { DATA_DIR, seedIfEmpty, events } from './src/db.js';
 import siteRoutes from './src/routes/site.js';
 import adminRoutes from './src/routes/admin.js';
+import { keepGithubFresh } from './src/github.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -14,6 +15,7 @@ const PORT = Number(process.env.PORT || 3000);
 const SECRET = process.env.SESSION_SECRET || (console.warn('[warn] SESSION_SECRET not set; using a random secret (logins reset on restart)'), crypto.randomBytes(32).toString('hex'));
 
 seedIfEmpty();
+keepGithubFresh();
 events.prune(); setInterval(() => events.prune(), 3600 * 1000).unref();
 
 app.set('view engine', 'ejs');

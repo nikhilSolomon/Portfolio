@@ -1,0 +1,26 @@
+  <section id="about">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <span class="mono"><%= num %> / About</span>
+        <h2><%= site.about_heading %></h2>
+      </header>
+      <div class="about">
+        <div class="about-copy rv">
+          <% (site.about || []).forEach(par => { %><p><%= par %></p><% }) %>
+          <% if (site.career_goal) { %><blockquote><%= site.career_goal %></blockquote><% } %>
+        </div>
+        <% if ((site.timeline || []).length) { %>
+        <ul class="timeline rv"><% site.timeline.forEach(t => { %><li><span class="mono"><%= t.when %></span><b><%= t.title %></b><p><%= t.text %></p></li><% }) %></ul>
+        <% } %>
+      </div>
+      <% if ((site.what_i_do || []).length) { %>
+      <div class="does rv"><% site.what_i_do.forEach((w, i) => { %><div><span class="mono"><%= h.pad(i + 1) %></span><h3><%= w.title %></h3><p><%= w.text %></p></div><% }) %></div>
+      <% } %>
+      <% if ((site.skill_groups || []).length) { %>
+      <dl class="skills rv"><% site.skill_groups.forEach(g => { %><div><dt><%= g.name %></dt><dd><% g.items.forEach(i => { %><span class="tag"><%= i %></span><% }) %></dd></div><% }) %></dl>
+      <% } %>
+      <% if ((site.approach || []).length) { %>
+      <div class="approach rv"><span class="mono">How I work</span><ol><% site.approach.forEach(a => { %><li><%= a %></li><% }) %></ol></div>
+      <% } %>
+    </div>
+  </section>

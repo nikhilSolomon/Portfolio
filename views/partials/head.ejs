@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-palette="<%= look.palette %>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,16 +18,14 @@
 <meta name="twitter:title" content="<%= meta.title %>">
 <meta name="twitter:description" content="<%= meta.description %>">
 <meta name="twitter:image" content="<%= meta.image %>">
-<meta name="theme-color" content="#EEF0F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0D15" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230F1220'/><circle cx='32' cy='32' r='12' fill='%231F3BFF'/></svg>">
+<meta name="theme-color" content="#ECE8DF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%2315140F'/><rect x='10' y='14' width='44' height='9' rx='4.5' fill='%23ECE8DF'/><circle cx='44' cy='40' r='8' fill='%23FF4A1C'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Manrope:wght@400..800&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/site.css">
-<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>document.documentElement.classList.add('js');(function(){var d=document.documentElement,t,p;try{t=localStorage.getItem('theme');p=localStorage.getItem('palette');}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');<% if (look.picker) { %>if(p)d.dataset.palette=p;<% } %>})();</script>
 <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: site.title, url: meta.url, email: site.email ? 'mailto:' + site.email : undefined, address: site.location, sameAs: (site.socials || []).filter(s => s.url).map(s => s.url) }).replace(/</g, '\\u003c') %></script>
 </head>
 <body>
-<div id="progress"></div>
-<div id="cursor" aria-hidden="true"></div>

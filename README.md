@@ -22,7 +22,8 @@ The first visit to `/admin` asks you to set a password. The database and uploads
 | `src/routes/site.js` | Public pages, contact API, analytics beacon, OG images, sitemap, 404 |
 | `src/routes/admin.js` | Login, projects CRUD, uploads, site content editor, inbox, analytics |
 | `views/` | EJS templates (`site.ejs` is the home page, `admin/` the panel) |
-| `public/site.css`, `public/site.js` | The v1 design, now driven by data |
+| `src/github.js` | GitHub sync: repos, utilities and app icons, snapshot in `content/github.json` |
+| `public/site.css`, `public/site.js` | The menu bar design: popovers, utility demos, live GitHub refresh |
 | `data/` | `portfolio.db`, `uploads/`, generated `og/` images |
 
 ## Admin features
@@ -46,6 +47,49 @@ The first visit to `/admin` asks you to set a password. The database and uploads
 npm run seed                 # re-apply default site content (keeps your projects)
 npm run seed -- --force      # also replace all projects with the starter set
 npm run reset-password       # set a new admin password
+```
+
+## Online admin (Supabase)
+
+The live site is static, so its admin is a static page too: `https://nikhilsolomon.com/admin/`. It signs in with Supabase Auth and edits content stored in a Supabase project; the build reads that content and bakes it into the pages.
+
+What you can do there: edit all site text, reorder or hide home page sections, pick the default colour theme, add and edit case studies (with image uploads), show, hide, re-categorise and feature GitHub repos, read contact-form messages, and press **Publish** to rebuild the live site.
+
+One-time setup:
+
+1. Create a project at supabase.com and run `supabase/schema.sql` in its SQL editor.
+2. In Authentication > Users add your login, then run the `insert into public.portfolio_admins ...` line at the bottom of the schema with your email. Turn off public sign-ups.
+3. Give the build the project URL and the anon (public) key:
+   ```bash
+   gh variable set SUPABASE_URL --body "https://YOUR-PROJECT.supabase.co"
+   gh variable set SUPABASE_ANON_KEY --body "YOUR-ANON-KEY"
+   ```
+   For local builds put the same two values in `.env`.
+4. Push, open `/admin/`, sign in, and choose **Import current content**.
+5. Optional, for the Publish button: save a fine-grained GitHub token (this repo only, Actions: read and write) under Settings in the admin.
+
+How it holds together:
+
+- The anon key is public by design. Row level security in `supabase/schema.sql` lets visitors read published content and send a contact message, and nothing else; only your login can write.
+- Every build publishes `content.json`. If Supabase cannot be reached (a paused free project, for example), the next build reuses that snapshot instead of falling back to defaults.
+- The contact form writes to the Supabase inbox, and opens the visitor's email app if that fails.
+- Without Supabase configured the site builds exactly as before, from `src/content.js`.
+
+The older server-side admin (`server.js`, `/admin` under Express, SQLite) still works for local use but is no longer needed for the live site.
+
+## GitHub sync
+
+The Utilities and Repos sections are not hand-written; they come from the GitHub API (`src/github.js`).
+
+- Every build (and the live server, every few hours) pulls the public, non-fork repos and writes a snapshot to `content/github.json`. If GitHub is unreachable the committed snapshot is used.
+- The Pages workflow also runs on a schedule, so a new repo shows up on the site within a few hours without touching this repo.
+- In the browser, `public/site.js` asks GitHub again on page load to refresh stars and push dates and to add repos created since the last build.
+- A repo becomes a **menu bar utility** (card, status icon and popover) when it has the topic `mac-utilities`, `menu-bar` or `utility`, or is listed in `EXTRA` in `src/github.js`. Its app icon is picked up from an `.iconset` in the repo. `EXTRA` also assigns the interactive demos (`brightness`, `mixer`, `nudge`).
+
+- A repo is listed under **Game scripting** when it is written in Lua or has a topic such as `fivem` or `esx`. The one with screenshots (any `screenshots/` folder) is featured; highlight bullets come from `EXTRA`.
+
+```bash
+npm run sync       # refresh content/github.json now (set GITHUB_TOKEN to avoid the anonymous rate limit)
 ```
 
 ## Static mode (no server, no admin)

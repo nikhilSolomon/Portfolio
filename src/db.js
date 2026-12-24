@@ -127,6 +127,13 @@ export const events = {
   }
 };
 
+// Replaces site content and case studies with a snapshot (used by the static build for Supabase content).
+export function replaceContent({ site, projects: list }) {
+  settings.set('site', site || {});
+  db.exec('DELETE FROM projects');
+  (list || []).forEach((p, i) => projects.create({ ...p, sort_order: p.sort_order ?? i + 1 }));
+}
+
 export function seedIfEmpty() {
   // A committed content/export.json (from `npm run export`) wins over the built-in defaults on a fresh database.
   let exp = null; try { exp = JSON.parse(fs.readFileSync(path.resolve('content/export.json'), 'utf8')); } catch {}

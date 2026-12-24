@@ -1,0 +1,23 @@
+  <% if (projects.length) { %>
+  <section id="work">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <span class="mono"><%= num %> / Work</span>
+        <h2>Selected work, in <em><%= projects.length %> chapters.</em></h2>
+        <p>Product engineering at Zoho and earlier freelance work. Each one opens a short case study.</p>
+      </header>
+      <ol class="work rv">
+        <% projects.forEach((p, i) => { %>
+        <li><a href="/work/<%= p.slug %>" data-slug="<%= p.slug %>">
+          <span class="n mono"><%= h.pad(i + 1) %></span>
+          <span class="t"><%= p.title %></span>
+          <span class="s"><%= p.summary %></span>
+          <span class="k mono"><%= p.kicker %></span>
+          <span class="y mono"><%= p.year %></span>
+          <span class="go" aria-hidden="true">→</span>
+        </a></li>
+        <% }) %>
+      </ol>
+    </div>
+  </section>
+  <% } %>

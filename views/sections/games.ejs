@@ -1,0 +1,32 @@
+  <% const games = gh.games || []; if (games.length) { const g = games[0], rest = games.slice(1); %>
+  <section id="games">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <span class="mono"><%= num %> / Game scripting</span>
+        <h2>FiveM servers, scripted in <em>Lua.</em></h2>
+        <p>I also write gameplay scripts for FiveM, the multiplayer framework for GTA V: client and server Lua, ESX integration, MySQL persistence, and in-game panels built with HTML, CSS and JavaScript.</p>
+      </header>
+      <article class="game rv" data-repo="<%= g.name %>">
+        <% if ((g.shots || []).length) { %>
+        <div class="game-shots">
+          <img id="gameShot" src="<%= g.shots[0] %>" alt="<%= g.name %> in-game screenshot" loading="lazy">
+          <% if (g.shots.length > 1) { %><div class="thumbs" role="group" aria-label="Screenshots"><% g.shots.forEach((sh, i) => { %><button data-shot="<%= sh %>" aria-pressed="<%= i === 0 %>" aria-label="Screenshot <%= i + 1 %>"><img src="<%= sh %>" alt="" loading="lazy"></button><% }) %></div><% } %>
+        </div>
+        <% } %>
+        <div class="game-body">
+          <span class="pill">Featured script</span>
+          <h3><%= g.name %></h3>
+          <p><%= g.description || 'FiveM server script.' %></p>
+          <% if ((g.points || []).length) { %><ul class="points"><% g.points.forEach(pt => { %><li><%= pt %></li><% }) %></ul><% } %>
+          <div class="meta"><span class="lang"><i style="background:<%= h.color(g.language) %>"></i><%= g.language || 'Code' %></span><span data-stars>★ <%= g.stars %></span><span>updated <time data-ago datetime="<%= g.pushed_at %>"><%= h.month(g.pushed_at) %></time></span></div>
+          <div class="cta"><a class="btn primary" href="<%= g.url %>" target="_blank" rel="noopener"><span>Source on GitHub ↗</span></a></div>
+        </div>
+      </article>
+      <% if (rest.length) { %>
+      <div class="minis rv"><% rest.forEach(m => { %>
+        <a class="mini" href="<%= m.url %>" target="_blank" rel="noopener" data-repo="<%= m.name %>"><b><%= m.name %></b><span><%= m.description || 'FiveM server script.' %></span><span class="meta"><span class="lang"><i style="background:<%= h.color(m.language) %>"></i><%= m.language || 'Code' %></span><span data-stars>★ <%= m.stars %></span><time data-ago datetime="<%= m.pushed_at %>"><%= h.month(m.pushed_at) %></time></span></a>
+      <% }) %></div>
+      <% } %>
+    </div>
+  </section>
+  <% } %>

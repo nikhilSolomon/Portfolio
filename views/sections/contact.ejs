@@ -1,0 +1,24 @@
+  <section id="contact">
+    <div class="wrap rv">
+      <span class="mono"><%= num %> / Contact</span>
+      <h2>Have a hard problem?<br><em>Let's talk.</em></h2>
+      <div class="contact-grid">
+        <div>
+          <% if (site.email) { %><a class="mail" id="mailLink" href="mailto:<%= site.email %>"><%= site.email %><span class="pill">copy</span></a><% } %>
+          <div class="socials"><% (site.socials || []).filter(s => s.url).forEach(s => { %><a href="<%= s.url %>" target="_blank" rel="noopener"><%= s.label %> ↗</a><% }) %></div>
+        </div>
+        <form class="cf" id="contactForm" novalidate>
+          <div class="f2">
+            <label>Name<input name="name" type="text" autocomplete="name" required maxlength="120"></label>
+            <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+          </div>
+          <label>Subject<input name="subject" type="text" maxlength="200" placeholder="What's this about?"></label>
+          <label>Message<textarea name="body" required minlength="10" maxlength="5000" placeholder="A few lines about what you have in mind."></textarea></label>
+          <label class="hp" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+          <input type="hidden" name="t" value="<%= Date.now() %>">
+          <div class="msg" id="cfMsg" role="status"></div>
+          <div class="cf-foot"><small>I reply within a couple of days.</small><button class="btn primary" type="submit"><span>Send message</span></button></div>
+        </form>
+      </div>
+    </div>
+  </section>

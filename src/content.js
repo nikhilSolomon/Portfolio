@@ -5,10 +5,11 @@ export const DEFAULT_SITE = {
   initials: 'NS',
   title: 'Software Engineer',
   tagline: 'Code, Create, Innovate!',
-  eyebrow: 'Software Engineer · Zoho · Chennai, India',
-  headline: 'I build software that is *reliable, scalable* and built to last.',
+  eyebrow: 'Software Engineer · Zoho · Coimbatore, India',
+  headline: 'I engineer software that is *fast, reliable* and built to last.',
+  intro: 'Software engineer at Zoho, working across search and indexing, performance, APIs and test automation. After hours I build small open source Mac apps and gameplay scripts for FiveM servers. A few of the apps live in the bar above, and they work.',
   roles: ['software engineer', 'macOS developer', 'search & indexing', 'automation & testing'],
-  location: 'Chennai, India',
+  location: 'Coimbatore, India',
   timezone: 'Asia/Kolkata',
   available: true,
   availability_text: 'Open to interesting problems',
@@ -41,6 +42,7 @@ export const DEFAULT_SITE = {
     { name: 'Frameworks & technologies', items: ['iOS/macOS development', 'REST APIs', 'WebSockets', 'Apache Lucene', 'Apache Tika', 'OCR'] },
     { name: 'Development & debugging', items: ['Xcode', 'LLDB', 'Git', 'CI/CD', 'Debugging', 'Performance profiling'] },
     { name: 'Testing & automation', items: ['Unit testing', 'UI automation', 'Integration testing', 'Test infrastructure'] },
+    { name: 'Game scripting', items: ['Lua', 'FiveM', 'ESX Legacy', 'oxmysql', 'NUI (HTML, CSS, JS)'] },
     { name: 'Engineering', items: ['API integration', 'Search & indexing', 'Performance optimization', 'System design', 'Dependency management'] }
   ],
   approach: [
@@ -58,6 +60,12 @@ export const DEFAULT_SITE = {
     { when: '2022 — 2023', title: 'Freelance developer', text: 'Computer vision, image recognition and ML projects for clients across industries, including OpenCV-based object detection and predictive models.' },
     { when: '2019 — 2022', title: 'B.Tech, Computer Science · Karunya University', text: 'System design and algorithm development projects that set the foundation for a career in software engineering.' }
   ],
+  // Home page sections in display order; `on: false` hides one. Edited in the admin under "Sections & look".
+  sections: [{ id: 'work', on: true }, { id: 'about', on: true }, { id: 'utilities', on: true }, { id: 'games', on: true }, { id: 'repos', on: true }, { id: 'contact', on: true }],
+  // Default colour theme, and whether visitors get the accent picker in the menu bar.
+  look: { palette: 'ember', picker: true },
+  // Per-repo overrides for the GitHub sections: { RepoName: { hide, kind: 'utility' | 'game' | 'repo', featured, description } }
+  repos: {},
   seo: {
     description: 'Nikhil Solomon is a software engineer at Zoho building reliable, scalable software: macOS apps, search and indexing, performance optimization and test automation.',
     keywords: 'Nikhil Solomon, software engineer, macOS developer, Swift, Apache Lucene, Zoho, portfolio'
