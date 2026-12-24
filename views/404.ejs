@@ -10,7 +10,44 @@
       <a class="btn" href="/#repos"><span>Browse the repos</span></a>
       <a class="btn" href="/#contact"><span>Report a broken link</span></a>
     </div>
+    <% const places = [
+      ...projects.map(p => ({ href: '/work/' + p.slug + '/', title: p.title, summary: p.summary, kicker: p.kicker, year: p.year, words: [p.slug, p.title, p.kicker, ...(p.tags || [])].join(' ') })),
+      ...nav.map(n => ({ href: '/#' + n.id, title: n.label, summary: 'Section on the home page', kicker: 'Home', year: '', words: n.id + ' ' + n.label + ({ work: ' projects portfolio case studies', about: ' resume cv experience skills bio', utilities: ' apps tools mac utils', games: ' fivem scripts lua gta', repos: ' github code source', contact: ' email hire message' }[n.id] || '') }))
+    ]; %>
+    <% if (places.length) { %>
+    <div class="suggest" id="suggest">
+      <span class="mono" id="suggestTitle">Maybe you were looking for</span>
+      <ol class="work">
+        <% places.forEach((o, i) => { %>
+        <li data-words="<%= o.words %>"<%= i >= 4 ? ' hidden' : '' %>><a href="<%= o.href %>"><span class="n mono"><%= h.pad(i + 1) %></span><span class="t"><%= o.title %></span><span class="s"><%= o.summary %></span><span class="k mono"><%= o.kicker %></span><span class="y mono"><%= o.year %></span><span class="go" aria-hidden="true">→</span></a></li>
+        <% }) %>
+      </ol>
+    </div>
+    <% } %>
   </div>
 </main>
-<% if (typeof staticMode !== 'undefined' && staticMode) { %><script>document.getElementById('triedPath').textContent = location.pathname + location.search;</script><% } %>
+<script>
+(function () {
+  <% if (typeof staticMode !== 'undefined' && staticMode) { %>document.getElementById('triedPath').textContent = location.pathname + location.search;<% } %>
+  // Rank the site's pages by how closely they match the address that was tried, and show the best few.
+  var list = document.querySelector('#suggest ol'); if (!list) return;
+  var norm = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+  var grams = function (s) { var g = {}, t = ' ' + s + ' '; for (var i = 0; i < t.length - 1; i++) g[t.slice(i, i + 2)] = 1; return g; };
+  var tried = norm(decodeURIComponent(location.pathname).replace(/\/(work|projects?|index\.html?)(?=\/|$)/g, ' '));
+  if (!tried) return;
+  var tg = grams(tried), tw = tried.split(' ');
+  var rows = [].slice.call(list.children).map(function (li, i) {
+    var words = norm(li.dataset.words), wl = words.split(' '), best = 0;
+    // Closest single word (catches typos), plus shared whole words (catches reordered or partial slugs).
+    tw.forEach(function (t) { wl.forEach(function (w) { var a = grams(t), b = grams(w), hit = 0, na = 0, nb = 0, k; for (k in a) { na++; if (b[k]) hit++; } for (k in b) nb++; best = Math.max(best, 2 * hit / (na + nb)); }); });
+    var shared = tw.filter(function (t) { return t.length > 2 && wl.indexOf(t) >= 0; }).length / tw.length;
+    return { li: li, i: i, score: best * 0.6 + shared * 0.4 };
+  }).sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+  var good = rows.filter(function (r) { return r.score >= 0.45; }).slice(0, 3);
+  if (!good.length) return;
+  document.getElementById('suggestTitle').textContent = good.length === 1 ? 'Did you mean this?' : 'Closest matches';
+  rows.forEach(function (r) { r.li.hidden = good.indexOf(r) < 0; });
+  good.forEach(function (r, n) { list.appendChild(r.li); r.li.querySelector('.n').textContent = ('0' + (n + 1)).slice(-2); });
+})();
+</script>
 <%- include('partials/footer') %>

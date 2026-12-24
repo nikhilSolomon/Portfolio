@@ -57,5 +57,5 @@ export function homeData(s, siteUrl) {
 export function projectData(s, p, siteUrl, md) {
   const { site } = s, others = s.projects.filter(x => x.slug !== p.slug).slice(0, 2);
   return { ...s, p: { ...p, tags: p.tags || [], gallery: p.gallery || [], links: p.links || {} }, others, bodyHtml: md(p.body || ''),
-    meta: { title: `${p.title} — ${site.name}`, description: p.summary, url: `${siteUrl}/work/${p.slug}`, image: `${siteUrl}/og/${p.slug}.png`, type: 'article' } };
+    meta: { title: `${p.title} — ${site.name}`, description: p.summary, url: `${siteUrl}/work/${p.slug}/`, image: `${siteUrl}/og/${p.slug}.png`, type: 'article' } };
 }

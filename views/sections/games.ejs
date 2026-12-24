@@ -9,8 +9,8 @@
       <article class="game rv" data-repo="<%= g.name %>">
         <% if ((g.shots || []).length) { %>
         <div class="game-shots">
-          <img id="gameShot" src="<%= g.shots[0] %>" alt="<%= g.name %> in-game screenshot" loading="lazy">
-          <% if (g.shots.length > 1) { %><div class="thumbs" role="group" aria-label="Screenshots"><% g.shots.forEach((sh, i) => { %><button data-shot="<%= sh %>" aria-pressed="<%= i === 0 %>" aria-label="Screenshot <%= i + 1 %>"><img src="<%= sh %>" alt="" loading="lazy"></button><% }) %></div><% } %>
+          <img id="gameShot" src="<%= g.shots[0] %>" alt="<%= g.name %> in-game screenshot" width="1280" height="720" loading="lazy">
+          <% if (g.shots.length > 1) { %><div class="thumbs" role="group" aria-label="Screenshots"><% g.shots.forEach((sh, i) => { %><button data-shot="<%= sh %>" aria-pressed="<%= i === 0 %>" aria-label="Screenshot <%= i + 1 %>"><img src="<%= sh %>" alt="" width="110" height="69" loading="lazy"></button><% }) %></div><% } %>
         </div>
         <% } %>
         <div class="game-body">

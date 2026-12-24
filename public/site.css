@@ -383,3 +383,10 @@ blockquote { font: italic 400 clamp(1.4rem, 2.3vw, 1.9rem)/1.25 var(--serif); pa
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   html.js .rv { opacity: 1; transform: none; }
 }
+
+#gameShot { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
+
+/* 404 suggestions */
+.nf .suggest { width: 100%; margin-top: 44px; }
+.nf .suggest > .mono { display: block; margin-bottom: 6px; }
+.nf .suggest ol.work { margin-top: 0; }

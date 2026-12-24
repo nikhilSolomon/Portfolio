@@ -8,7 +8,7 @@
       </header>
       <ol class="work rv">
         <% projects.forEach((p, i) => { %>
-        <li><a href="/work/<%= p.slug %>" data-slug="<%= p.slug %>">
+        <li><a href="/work/<%= p.slug %>/" data-slug="<%= p.slug %>">
           <span class="n mono"><%= h.pad(i + 1) %></span>
           <span class="t"><%= p.title %></span>
           <span class="s"><%= p.summary %></span>

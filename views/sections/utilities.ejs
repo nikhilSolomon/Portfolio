@@ -10,7 +10,7 @@
         <% (gh.utilities || []).forEach(u => { %>
         <article class="util rv" data-repo="<%= u.name %>">
           <div class="util-art">
-            <span class="app-ic"><% if (u.icon) { %><img src="<%= u.icon %>" alt="<%= u.name %> app icon" loading="lazy"><% } else { %><b><%= u.name[0] %></b><% } %></span>
+            <span class="app-ic"><% if (u.icon) { %><img src="<%= u.icon %>" alt="<%= u.name %> app icon" width="128" height="128" loading="lazy"><% } else { %><b><%= u.name[0] %></b><% } %></span>
           </div>
           <div class="util-body">
             <h3><%= u.name %></h3>

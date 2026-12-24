@@ -19,7 +19,7 @@ export function notFoundLocals(path, siteUrl, opts = {}) {
   return { ...s, path, ...opts, meta: { title: `Page not found — ${site.name}`, description: '', url: siteUrl + path, image: siteUrl + '/og/default.png', type: 'website' } };
 }
 export function sitemapXml(siteUrl) {
-  const urls = [{ loc: siteUrl + '/', pri: '1.0' }, ...projects.all().map(p => ({ loc: `${siteUrl}/work/${p.slug}`, pri: '0.7', mod: p.updated_at }))];
+  const urls = [{ loc: siteUrl + '/', pri: '1.0' }, ...projects.all().map(p => ({ loc: `${siteUrl}/work/${p.slug}/`, pri: '0.7', mod: p.updated_at }))];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u.loc}</loc>${u.mod ? `<lastmod>${u.mod.slice(0, 10)}</lastmod>` : ''}<priority>${u.pri}</priority></url>`).join('\n')}\n</urlset>`;
 }
 export const robotsTxt = (siteUrl) => `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${siteUrl}/sitemap.xml\n`;

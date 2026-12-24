@@ -32,7 +32,7 @@
       <span class="mono">More work</span>
       <ol class="work">
         <% others.forEach((o, i) => { %>
-        <li><a href="/work/<%= o.slug %>"><span class="n mono"><%= String(i + 1).padStart(2, '0') %></span><span class="t"><%= o.title %></span><span class="s"><%= o.summary %></span><span class="k mono"><%= o.kicker %></span><span class="y mono"><%= o.year %></span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="/work/<%= o.slug %>/"><span class="n mono"><%= String(i + 1).padStart(2, '0') %></span><span class="t"><%= o.title %></span><span class="s"><%= o.summary %></span><span class="k mono"><%= o.kicker %></span><span class="y mono"><%= o.year %></span><span class="go" aria-hidden="true">→</span></a></li>
         <% }) %>
       </ol>
     </div>
