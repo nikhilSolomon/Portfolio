@@ -36,10 +36,13 @@ const render = (view, locals) => ejs.renderFile(path.join(root, 'views', view + 
 const write = async (rel, content) => { const f = path.join(out, rel); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, content); };
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
+// Browsers and Cloudflare cache assets for hours; a per-build version on their URLs makes every deploy show up at once.
+const ver = Date.now().toString(36);
+const stamp = (html) => html.replace(/(href|src)="(\/(?:site|admin\/admin|admin\/config)\.(?:css|js))"/g, `$1="$2?v=${ver}"`);
 const site = getSite(), list = projects.all();
-await write('index.html', await render('site', homeLocals(siteUrl)));
-for (const p of list) await write(`work/${p.slug}/index.html`, await render('project', projectLocals(p, siteUrl)));
-await write('404.html', await render('404', notFoundLocals('', siteUrl)));
+await write('index.html', stamp(await render('site', homeLocals(siteUrl))));
+for (const p of list) await write(`work/${p.slug}/index.html`, stamp(await render('project', projectLocals(p, siteUrl))));
+await write('404.html', stamp(await render('404', notFoundLocals('', siteUrl))));
 await write('sitemap.xml', sitemapXml(siteUrl));
 await write('robots.txt', robotsTxt(siteUrl));
 await write('CNAME', domain + '\n');            // GitHub Pages custom domain
@@ -49,6 +52,7 @@ await write('content.json', JSON.stringify({ site, projects: list, built: new Da
 
 // Admin page: a static app that signs in to Supabase and edits the content there.
 await fs.cp(path.join(root, 'admin'), path.join(out, 'admin'), { recursive: true });
+await write('admin/index.html', stamp(await fs.readFile(path.join(root, 'admin', 'index.html'), 'utf8')));
 await write('admin/config.js', `window.__ADMIN__ = ${json({
   supabaseUrl: SB.url, supabaseKey: SB.key, configured: sbOn(),
   repo: process.env.GITHUB_REPOSITORY || 'nikhilSolomon/Portfolio', workflow: 'pages.yml', branch: 'main',
