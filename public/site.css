@@ -672,3 +672,4 @@ a.tag:hover { border-color: var(--accent); color: var(--accent-text); }
 .timeline .tm-li { display: block; }
 /* With seven links and the extra menu bar buttons, the links fold into the menu a little earlier. */
 @media (max-width: 1060px) { .bar-link { display: none !important; } .bar-burger { display: grid; } }
+.sticky blockquote { border: 0; padding: 0; max-width: none; color: inherit; }
