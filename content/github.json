@@ -10,6 +10,23 @@
   },
   "repos": [
     {
+      "name": "Portfolio",
+      "description": "",
+      "url": "https://github.com/nikhilSolomon/Portfolio",
+      "homepage": "",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "topics": [],
+      "pushed_at": "2026-12-24T11:43:17Z",
+      "created_at": "2024-12-19T05:50:50Z",
+      "kind": "repo",
+      "demo": "",
+      "icon": null,
+      "shots": [],
+      "points": []
+    },
+    {
       "name": "BrightBar",
       "description": "macOS menu bar brightness and contrast control for external monitors (DDC/CI) and the built-in display",
       "url": "https://github.com/nikhilSolomon/BrightBar",
@@ -95,23 +112,6 @@
       "kind": "utility",
       "demo": "mixer",
       "icon": "https://raw.githubusercontent.com/nikhilSolomon/MixBar/main/App/Icon/AppIcon.iconset/icon_128x128%402x.png",
-      "shots": [],
-      "points": []
-    },
-    {
-      "name": "Portfolio",
-      "description": "",
-      "url": "https://github.com/nikhilSolomon/Portfolio",
-      "homepage": "",
-      "language": "JavaScript",
-      "stars": 0,
-      "forks": 0,
-      "topics": [],
-      "pushed_at": "2026-09-21T11:51:07Z",
-      "created_at": "2024-12-19T05:50:50Z",
-      "kind": "repo",
-      "demo": "",
-      "icon": null,
       "shots": [],
       "points": []
     },
@@ -235,5 +235,5 @@
       "points": []
     }
   ],
-  "synced_at": "2026-12-24T11:39:41.513Z"
+  "synced_at": "2026-12-24T12:06:35.062Z"
 }

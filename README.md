@@ -55,6 +55,8 @@ The live site is static, so its admin is a static page too: `https://nikhilsolom
 
 What you can do there: edit all site text, reorder or hide home page sections, pick the default colour theme, add and edit case studies (with image uploads), show, hide, re-categorise and feature GitHub repos, read contact-form messages, and press **Publish** to rebuild the live site.
 
+**Preview** (top bar, and inside the project editor) renders the real site in the browser from what is in the editor, saved or not, at desktop, tablet and phone widths. It uses the same templates and page logic as the build (`src/shell.js`), so nothing is published until you press Publish.
+
 One-time setup:
 
 1. Create a project at supabase.com and run `supabase/schema.sql` in its SQL editor.

@@ -2,6 +2,8 @@
 // The snapshot is what the pages render from, so the site still builds when GitHub is unreachable.
 // The browser refreshes stars, push dates and brand-new repos live on top of it (public/site.js).
 import fs from 'node:fs';
+import { applyGithub, LANG_COLORS } from './shell.js';
+export { LANG_COLORS };
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,7 +26,6 @@ const EXTRA = {
 };
 // A repo is listed under game scripting when it is written in Lua or carries one of these topics.
 const GAME_TOPICS = ['fivem', 'esx', 'qbcore', 'gta5', 'gtav', 'redm'];
-export const LANG_COLORS = { Swift: '#F05138', Python: '#3572A5', JavaScript: '#E8D44D', TypeScript: '#3178C6', Lua: '#5B6CFF', HTML: '#E34C26', CSS: '#663399', Go: '#00ADD8', Kotlin: '#A97BFF', Java: '#B07219', Shell: '#89E051', 'C++': '#F34B7D', C: '#888888' };
 
 const EMPTY = { user: { login: GH_USER, url: `https://github.com/${GH_USER}` }, repos: [], synced_at: null };
 
@@ -77,26 +78,12 @@ export async function syncGithub() {
 
 let cache = null;
 // `overrides` comes from site.repos (set in the admin): hide a repo, change its category, feature it, reword it.
-export function getGithub(overrides = {}) {
+// The raw synced snapshot (content/github.json).
+export function githubData() {
   if (!cache) { cache = EMPTY; try { cache = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch {} }
-  const over = overrides && typeof overrides === 'object' ? overrides : {};
-  const repos = (cache.repos || []).filter(r => !over[r.name]?.hide).map(r => {
-    const o = over[r.name] || {};
-    return { ...r, kind: ['utility', 'game', 'repo'].includes(o.kind) ? o.kind : r.kind, description: o.description || r.description, featured: !!o.featured };
-  });
-  const langs = {};
-  for (const r of repos) if (r.language) langs[r.language] = (langs[r.language] || 0) + 1;
-  return {
-    ...cache, repos,
-    utilities: repos.filter(r => r.kind === 'utility').sort((a, b) => b.featured - a.featured),
-    games: repos.filter(r => r.kind === 'game').sort((a, b) => b.featured - a.featured || (b.shots || []).length - (a.shots || []).length || b.stars - a.stars),
-    languages: Object.entries(langs).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count })),
-    stars: repos.reduce((n, r) => n + r.stars, 0),
-    latest: repos[0] || null,
-    hidden: Object.keys(over).filter(k => over[k]?.hide),
-    colors: LANG_COLORS
-  };
+  return cache;
 }
+export const getGithub = (overrides = {}) => applyGithub(githubData(), overrides);
 
 // Used by the long-running server: refresh now and every few hours, never crash on failure.
 export function keepGithubFresh(hours = 3) {

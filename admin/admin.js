@@ -201,7 +201,7 @@ function editProject(p, done) {
     check(d.id ? await sb.from('portfolio_projects').update(row).eq('id', d.id) : await sb.from('portfolio_projects').insert(row));
     toast('Project saved. Press Publish to put it on the live site.'); tab = 'projects'; render();
   }) }, 'Save project');
-  app.querySelector('.pane').replaceWith(pane(d.id ? 'Edit project' : 'New project', [h('button', { class: 'btn', onclick: () => render() }, 'Cancel'), save],
+  app.querySelector('.pane').replaceWith(pane(d.id ? 'Edit project' : 'New project', [h('button', { class: 'btn', onclick: () => render() }, 'Cancel'), h('button', { class: 'btn', onclick: () => { if (!d.title?.trim()) return toast('Give the project a title first.', true); const copy = { ...structuredClone(d), slug: slugify(d.slug || d.title) }; openPreview({ slug: copy.slug }, copy); } }, 'Preview'), save],
     group('Basics',
       h('div', { class: 'grid2' }, field(d, ['title', 'Title']), field(d, ['slug', 'URL slug', 'text', 'Leave empty to make it from the title'])),
       h('div', { class: 'grid2' }, field(d, ['kicker', 'Category line']), field(d, ['year', 'Year']), field(d, ['status', 'Status', 'select', [['published', 'Published'], ['draft', 'Draft']]])),
@@ -267,6 +267,60 @@ async function publish(btn) {
   });
 }
 
+/* ───────── live preview ───────── */
+// Renders the real site in the browser from what is in the editor right now, saved or not, with the same
+// templates and page logic as the build (preview.json, shell.js, ejs and marked are shipped by the build).
+let pv;
+const loadScript = (src) => new Promise((ok, no) => document.head.append(h('script', { src, onload: ok, onerror: () => no(new Error('Could not load ' + src)) })));
+async function previewKit() {
+  if (pv) return pv;
+  const [data, shell] = await Promise.all([fetch('/admin/preview.json').then(r => r.json()), import('/admin/shell.js'), loadScript('/admin/ejs.min.js'), loadScript('/admin/marked.umd.js')]);
+  window.marked.setOptions({ gfm: true, breaks: false });
+  return pv = { ...data, shell };
+}
+// Runs inside the preview frame: keep navigation inside the preview instead of loading the live site.
+const PREVIEW_GUARD = `<script>document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+  var href = a.getAttribute('href');
+  if (href.charAt(0) === '#' || href.slice(0, 2) === '/#') { e.preventDefault(); var id = href.slice(href.indexOf('#') + 1);
+    if (document.querySelector('main.pp') && href.charAt(0) === '/') return parent.postMessage({ preview: 'home', hash: id }, '*');
+    var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth' }); return; }
+  if (href === '/') { e.preventDefault(); return parent.postMessage({ preview: 'home' }, '*'); }
+  if (href.indexOf('/work/') === 0) { e.preventDefault(); return parent.postMessage({ preview: 'project', slug: href.split('/')[2] }, '*'); }
+  if (href.indexOf('mailto:') !== 0) a.target = '_blank';
+}, true);<\/script>`;
+async function previewHtml(target, draft) {
+  const k = await previewKit();
+  const rows = check(await sb.from('portfolio_projects').select('*').order('sort_order').order('id'));
+  // The page being previewed shows the editor's copy of a project, even when it is a draft or not saved yet.
+  const all = draft ? (rows.some(r => r.slug === draft.slug || (draft.id && r.id === draft.id)) ? rows.map(r => (r.slug === draft.slug || r.id === draft.id) ? draft : r) : [...rows, draft]) : rows;
+  const s = k.shell.buildShell({ site, projects: all.filter(r => r.status === 'published'), github: k.github, sb: null });
+  let view = 'site', locals;
+  const proj = target.slug ? (draft && draft.slug === target.slug ? draft : all.find(r => r.slug === target.slug)) : null;
+  if (proj) { view = 'project'; locals = k.shell.projectData(s, proj, k.siteUrl, (m) => window.marked.parse(m || '')); }
+  else locals = k.shell.homeData(s, k.siteUrl);
+  let html = window.ejs.render(k.templates[view], { ...locals, staticMode: true }, { includer: (name) => ({ template: k.templates[name] }) });
+  // Show the default colour theme being edited, not the one this browser picked on the live site.
+  html = html.replace('</head>', `<script>document.documentElement.dataset.palette = ${JSON.stringify(s.look.palette)};<\/script></head>`).replace('</body>', PREVIEW_GUARD + '</body>');
+  return { html, hash: target.hash, label: proj ? proj.title + (proj.status === 'draft' ? ' (draft)' : '') : 'Home page' };
+}
+function openPreview(target = {}, draft = null) {
+  const frame = h('iframe', { title: 'Site preview' }), label = h('b', {}, 'Loading preview…');
+  const stage = h('div', { class: 'pv-stage' }, frame);
+  const size = (mode) => { stage.dataset.size = mode; sizes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === mode))); };
+  const sizes = [['desktop', 'Desktop'], ['tablet', 'Tablet'], ['mobile', 'Phone']].map(([id, text]) => h('button', { class: 'btn sm', 'data-size': id, onclick: () => size(id) }, text));
+  const show = async (t) => { try { const r = await previewHtml(t, draft); label.textContent = r.label;
+      frame.onload = () => { if (r.hash) frame.contentDocument.getElementById(r.hash)?.scrollIntoView(); }; frame.srcdoc = r.html; } catch (e) { fail(e); label.textContent = 'Preview failed'; } };
+  const onMsg = (e) => { if (e.source !== frame.contentWindow || !e.data?.preview) return; show(e.data.preview === 'project' ? { slug: e.data.slug } : { hash: e.data.hash }); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const close = () => { removeEventListener('message', onMsg); removeEventListener('keydown', onKey); box.remove(); document.body.style.overflow = ''; };
+  const box = h('div', { class: 'pv', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Site preview' },
+    h('div', { class: 'pv-bar' }, h('span', { class: 'pill' }, 'Preview'), label, h('span', { class: 'pv-note hide-sm' }, 'Not published. Includes unsaved edits.'), h('div', { class: 'acts' }, sizes, h('button', { class: 'btn sm primary', onclick: close }, 'Close'))),
+    stage);
+  addEventListener('message', onMsg); addEventListener('keydown', onKey);
+  document.body.append(box); document.body.style.overflow = 'hidden'; size('desktop'); show(target);
+}
+
 /* ───────── shell ───────── */
 let tabsEl;
 function drawTabs() {
@@ -278,6 +332,7 @@ function render() {
   put(app, 
     h('div', { class: 'top' }, h('b', {}, 'Portfolio admin'),
       h('a', { class: 'btn sm hide-sm', href: '/', target: '_blank', rel: 'noopener' }, 'View site ↗'),
+      h('button', { class: 'btn sm', onclick: () => openPreview() }, 'Preview'),
       h('button', { class: 'btn sm accent', onclick: e => publish(e.target) }, 'Publish'),
       h('button', { class: 'btn sm', onclick: async () => { await sb.auth.signOut(); location.reload(); } }, 'Sign out')),
     h('div', { class: 'shell' }, tabsEl, view));

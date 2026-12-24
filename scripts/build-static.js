@@ -24,7 +24,7 @@ if (remote) process.env.DATA_DIR = await fs.mkdtemp(path.join(os.tmpdir(), 'port
 const { DATA_DIR, seedIfEmpty, replaceContent, projects, getSite } = await import('../src/db.js');
 const { homeLocals, projectLocals, notFoundLocals, sitemapXml, robotsTxt, SECTIONS, PALETTES } = await import('../src/pages.js');
 const { ogImage } = await import('../src/og.js');
-const { syncGithub } = await import('../src/github.js');
+const { syncGithub, githubData } = await import('../src/github.js');
 
 seedIfEmpty();
 if (remote) { replaceContent(remote); console.log(`Content: ${remote.projects.length} projects from ${remote.source}.`); }
@@ -54,6 +54,15 @@ await write('admin/config.js', `window.__ADMIN__ = ${json({
   repo: process.env.GITHUB_REPOSITORY || 'nikhilSolomon/Portfolio', workflow: 'pages.yml', branch: 'main',
   ghUser: process.env.GITHUB_USER || 'nikhilSolomon', sections: SECTIONS, palettes: PALETTES
 })};\n`);
+// Live preview in the admin: the same templates, page logic and libraries the build uses, run in the browser.
+const tpl = {};
+for (const dir of ['', 'partials', 'sections']) for (const f of await fs.readdir(path.join(root, 'views', dir))) {
+  if (f.endsWith('.ejs')) tpl[path.posix.join(dir, f.slice(0, -4))] = await fs.readFile(path.join(root, 'views', dir, f), 'utf8');
+}
+await write('admin/preview.json', JSON.stringify({ templates: tpl, github: githubData(), siteUrl }));
+await fs.copyFile(path.join(root, 'src', 'shell.js'), path.join(out, 'admin', 'shell.js'));
+await fs.copyFile(path.join(root, 'node_modules', 'ejs', 'ejs.min.js'), path.join(out, 'admin', 'ejs.min.js'));
+await fs.copyFile(path.join(root, 'node_modules', 'marked', 'lib', 'marked.umd.js'), path.join(out, 'admin', 'marked.umd.js'));
 // Starting content for an empty Supabase project (the admin offers to import it on first sign-in).
 await write('admin/defaults.json', JSON.stringify({ site: DEFAULT_SITE, projects: DEFAULT_PROJECTS }));
 
