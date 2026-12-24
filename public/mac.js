@@ -157,7 +157,8 @@
 
   /* ───── screensaver: app icons drift about after a minute of nothing ───── */
   if (F.screensaver && !reduced && !preview) {
-    const IDLE = 75000; let timer, box, raf;
+    // How long to wait is set in the admin (Sections & look > Mac touches); kept between 10 seconds and an hour.
+    const IDLE = Math.max(10, Math.min(3600, Number(F.screensaverSeconds) || 60)) * 1000; let timer, box, raf;
     const stop = () => { if (!box) return; cancelAnimationFrame(raf); box.remove(); box = null; arm(); };
     const start = (force) => {
       if (box || document.hidden || (!force && (overlayOpen() || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')))) return arm();
@@ -180,7 +181,7 @@
     ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, () => { if (box) { if (Date.now() - armedAt > 600) stop(); return; } arm(); }, { passive: true, capture: true }));
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
     arm();
-    actions.push({ kind: 'Action', title: 'Start the screensaver', sub: 'It also starts by itself after a minute of nothing', run: () => setTimeout(() => { armedAt = Date.now(); start(true); }, 250), key: 'idle sleep flying icons' });
+    actions.push({ kind: 'Action', title: 'Start the screensaver', sub: 'It also starts by itself when nothing happens for a while', run: () => setTimeout(() => { armedAt = Date.now(); start(true); }, 250), key: 'idle sleep flying icons' });
   }
 
   /* ───── guestbook: sticky notes, shown once approved in the admin ───── */

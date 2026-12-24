@@ -129,7 +129,7 @@ function layoutTab() {
   known.forEach(id => { if (!list.some(s => s.id === id)) list.push({ id, on: true }); });
   site.sections = list;
   site.look = { palette: 'ember', picker: true, ...(site.look || {}) };
-  site.features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, resume: true, downloads: true, offline: true, missionControl: true, notificationCentre: true, timeMachine: true, screensaver: true, timeAware: true, guestbook: true, sounds: true, ...(site.features || {}) };
+  site.features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, resume: true, downloads: true, offline: true, missionControl: true, notificationCentre: true, timeMachine: true, screensaver: true, screensaverSeconds: '60', timeAware: true, guestbook: true, sounds: true, ...(site.features || {}) };
   const box = h('div', { class: 'rows' });
   const draw = () => put(box, list.map((s, i) => h('div', { class: 'line' + (s.on ? '' : ' off') },
     h('label', { class: 'chk grow' }, h('input', { type: 'checkbox', checked: s.on, onchange: e => { s.on = e.target.checked; draw(); } }), C.sections[s.id]),
@@ -154,7 +154,8 @@ function layoutTab() {
       field(site, ['features.missionControl', 'Mission Control: a menu bar button (and F3) that shows every section as a tile', 'bool']),
       field(site, ['features.notificationCentre', 'Notification Centre: clicking the clock opens your local time, status, latest commits and today\'s visitors', 'bool']),
       field(site, ['features.timeMachine', 'Time Machine: a button under the timeline to travel back through career, case studies and apps by year', 'bool']),
-      field(site, ['features.screensaver', 'Screensaver: app icons drift across the screen after 75 seconds of no activity', 'bool']),
+      field(site, ['features.screensaver', 'Screensaver: app icons drift across the screen when a visitor does nothing for a while', 'bool']),
+      field(site, ['features.screensaverSeconds', 'Start the screensaver after', 'select', [['15', '15 seconds'], ['30', '30 seconds'], ['60', '1 minute'], ['120', '2 minutes'], ['300', '5 minutes'], ['600', '10 minutes']]]),
       field(site, ['features.timeAware', 'Time-aware touches: a tint for your time of day and a line saying when a reply is likely', 'bool']),
       field(site, ['features.sounds', 'Sound effects: an on/off switch in Appearance (off by default), volume set by the MixBar demo', 'bool']),
       field(site, ['features.guestbook', 'Guestbook section: visitors leave sticky notes, which you approve in the Guestbook tab', 'bool'])));
