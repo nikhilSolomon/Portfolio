@@ -57,6 +57,8 @@ What you can do there: edit all site text, reorder or hide home page sections, p
 
 **Preview** (top bar, and inside the project editor) renders the real site in the browser from what is in the editor, saved or not, at desktop, tablet and phone widths. It uses the same templates and page logic as the build (`src/shell.js`), so nothing is published until you press Publish.
 
+**Analytics** shows page views, visitors, top pages, referrers, countries, devices and tracked clicks for the last 7, 30 or 90 days. Visits are stored in the `portfolio_events` table with no cookies and no IP addresses, kept for 90 days, and readable only by the admin.
+
 One-time setup:
 
 1. Create a project at supabase.com and run `supabase/schema.sql` in its SQL editor.

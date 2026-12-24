@@ -93,7 +93,7 @@ const filePick = (label, accept, multiple, onFiles) => {
 };
 
 /* ───────── tabs ───────── */
-const TABS = { content: 'Content', layout: 'Sections & look', projects: 'Work projects', repos: 'GitHub repos', messages: 'Messages', settings: 'Settings' };
+const TABS = { content: 'Content', layout: 'Sections & look', projects: 'Work projects', repos: 'GitHub repos', messages: 'Messages', analytics: 'Analytics', settings: 'Settings' };
 
 function contentTab() {
   const resume = h('div', { class: 'grid2' }, field(site, ['resume_url', 'Résumé link', 'text', 'Shown as a button in the hero when set']));
@@ -236,6 +236,43 @@ function messagesTab() {
   return pane('Messages', h('button', { class: 'btn', onclick: () => load().catch(fail) }, 'Refresh'), box);
 }
 
+function analyticsTab() {
+  let days = 30;
+  const tz = site.timezone || 'UTC', nf = new Intl.NumberFormat();
+  const box = h('div', { class: 'an' }, h('p', { class: 'boot' }, 'Loading…'));
+  const ranges = [[7, '7 days'], [30, '30 days'], [90, '90 days']].map(([n, text]) => h('button', { class: 'btn sm', onclick: () => { days = n; load().catch(fail); } }, text));
+  const regions = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
+  const NAMES = { refs: n => n || 'Direct or unknown', countries: n => n ? (regions?.of(n) || n) : 'Unknown', devices: n => n ? n[0].toUpperCase() + n.slice(1) : 'Unknown', pages: n => n === '/' ? 'Home page' : n, actions: n => n || 'Other' };
+  const list = (title, rows, kind) => { const max = Math.max(1, ...rows.map(r => r.n));
+    return h('section', { class: 'group an-list' }, h('h3', {}, title), rows.length ? rows.map(r => h('div', { class: 'an-row' }, h('i', { style: `width:${(r.n / max * 100).toFixed(1)}%` }), h('span', {}, NAMES[kind](r.name)), h('b', {}, nf.format(r.n)))) : h('p', { class: 'help' }, 'Nothing yet.')); };
+  const chart = (daily) => {
+    // One bar per day in the range, including days with no visits.
+    const by = Object.fromEntries(daily.map(d => [d.day, d])), dayKey = (i) => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: tz });
+    const pts = Array.from({ length: days }, (_, i) => { const k = dayKey(days - 1 - i); return { day: k, views: by[k]?.views || 0, visitors: by[k]?.visitors || 0 }; });
+    const top = Math.max(4, ...pts.map(p => p.views)), step = 10 ** Math.floor(Math.log10(top)), max = Math.ceil(top / step) * step;
+    const nice = (k) => new Date(k + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const tip = h('div', { class: 'an-tip', hidden: true });
+    const show = (bar, p) => { put(tip, h('b', {}, nice(p.day)), h('span', {}, `${nf.format(p.views)} views`), h('span', {}, `${nf.format(p.visitors)} visitors`)); tip.hidden = false;
+      const r = bar.getBoundingClientRect(), o = plot.getBoundingClientRect(); tip.style.left = Math.min(Math.max(r.left - o.left + r.width / 2, 70), o.width - 70) + 'px'; };
+    const plot = h('div', { class: 'an-plot' }, [1, .5].map(f => h('div', { class: 'an-grid', style: `bottom:${f * 100}%` }, h('span', {}, nf.format(max * f)))),
+      h('div', { class: 'an-bars', onmouseleave: () => { tip.hidden = true; } }, pts.map(p => { const bar = h('div', { class: 'an-bar', tabindex: '0', role: 'img', 'aria-label': `${nice(p.day)}: ${p.views} views, ${p.visitors} visitors` }, h('i', { style: `height:${(p.views / max * 100).toFixed(2)}%` }));
+        bar.addEventListener('mouseenter', () => show(bar, p)); bar.addEventListener('focus', () => show(bar, p)); bar.addEventListener('blur', () => { tip.hidden = true; }); return bar; })), tip);
+    return h('section', { class: 'group' }, h('h3', {}, 'Page views per day'), plot, h('div', { class: 'an-x' }, h('span', {}, nice(pts[0].day)), h('span', {}, nice(pts[pts.length >> 1].day)), h('span', {}, nice(pts[pts.length - 1].day))));
+  };
+  const load = async () => {
+    ranges.forEach((b, i) => b.setAttribute('aria-pressed', String([7, 30, 90][i] === days)));
+    const d = check(await sb.rpc('portfolio_stats', { days, tz }));
+    const tile = (label, value, note) => h('div', { class: 'an-tile' }, h('span', { class: 'mono' }, label), h('b', {}, value), note ? h('small', {}, note) : null);
+    put(box,
+      h('div', { class: 'an-tiles' }, tile('Page views', nf.format(d.views)), tile('Visitors', nf.format(d.visitors), 'Counted once per day'), tile('Pages per visit', d.visitors ? (d.views / d.visitors).toFixed(1) : '–'), tile('Clicks tracked', nf.format(d.clicks))),
+      d.views || d.clicks ? [chart(d.daily), h('div', { class: 'an-cols' }, list('Pages', d.pages, 'pages'), list('Where visitors came from', d.refs, 'refs'), list('Countries', d.countries, 'countries'), list('Devices', d.devices, 'devices'), list('What they clicked', d.actions, 'actions'))]
+        : h('div', { class: 'empty' }, 'No visits recorded in this period yet. Visits to the live site appear here within seconds.'));
+  };
+  load().catch(e => { fail(e); put(box, h('div', { class: 'empty' }, 'Could not load analytics. If this is new, run the latest supabase/schema.sql in your Supabase project.')); });
+  return pane('Analytics', [ranges, h('button', { class: 'btn sm', onclick: () => load().catch(fail) }, 'Refresh')], box,
+    h('p', { class: 'help' }, `No cookies and no IP addresses are stored. Days follow the site's timezone (${tz}). Data is kept for 90 days. Your own visits count too.`));
+}
+
 function settingsTab() {
   const token = h('input', { type: 'password', autocomplete: 'off', placeholder: 'github_pat_…' });
   const state = h('small', { class: 'help' }, 'Checking…');
@@ -328,7 +365,7 @@ function drawTabs() {
 }
 function render() {
   tabsEl = h('nav', { class: 'tabs', 'aria-label': 'Admin sections' });
-  const view = { content: contentTab, layout: layoutTab, projects: projectsTab, repos: reposTab, messages: messagesTab, settings: settingsTab }[tab]();
+  const view = { content: contentTab, layout: layoutTab, projects: projectsTab, repos: reposTab, messages: messagesTab, analytics: analyticsTab, settings: settingsTab }[tab]();
   put(app, 
     h('div', { class: 'top' }, h('b', {}, 'Portfolio admin'),
       h('a', { class: 'btn sm hide-sm', href: '/', target: '_blank', rel: 'noopener' }, 'View site ↗'),

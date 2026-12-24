@@ -4,11 +4,31 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* analytics beacon (server mode only; no cookies, no personal data) */
-  const track = (type, extra = {}) => { if (SITE.static) return; try { const body = JSON.stringify({ type, path: location.pathname, ref: document.referrer, ...extra });
-    if (navigator.sendBeacon) navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' })); else fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }); } catch (e) {} };
+  /* analytics: page views and a few clicks. No cookies, no IP addresses, no personal data.
+     On the static site rows go to Supabase (read only by the admin); under the Express server, to /api/event. */
+  const visitorToday = () => { const day = new Date().toISOString().slice(0, 10); try { const v = JSON.parse(localStorage.getItem('pv') || 'null');
+      if (v && v.d === day) return v.id; const id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('pv', JSON.stringify({ d: day, id })); return id; } catch (e) { return ''; } };
+  const country = async () => { try { const c = sessionStorage.getItem('pc'); if (c !== null) return c;
+      const t = await fetch('/cdn-cgi/trace', { signal: AbortSignal.timeout(1500) }).then(r => r.ok ? r.text() : ''); const loc = (t.match(/^loc=([A-Z]{2})$/m) || [])[1] || '';
+      sessionStorage.setItem('pc', loc); return loc; } catch (e) { return ''; } };
+  const quiet = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || navigator.webdriver || /bot|crawl|spider|headless|lighthouse|preview/i.test(navigator.userAgent);
+  const track = async (type, extra = {}) => { try {
+    if (!SITE.static) { const body = JSON.stringify({ type, path: location.pathname, ref: document.referrer, ...extra });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' })); else fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }); return; }
+    if (!SITE.sb || quiet) return;
+    let ref = ''; try { const h = document.referrer && new URL(document.referrer).hostname.replace(/^www\./, ''); if (h && h !== location.hostname.replace(/^www\./, '')) ref = h; } catch (e) {}
+    const w = innerWidth, row = { type: type === 'page_view' ? 'view' : 'click', path: location.pathname.slice(0, 200), label: String(extra.label || '').slice(0, 120), ref: ref.slice(0, 120),
+      country: await country(), device: w < 640 ? 'phone' : w < 1024 ? 'tablet' : 'desktop', visitor: visitorToday() };
+    fetch(SITE.sb.url + '/rest/v1/portfolio_events', { method: 'POST', keepalive: true, headers: { apikey: SITE.sb.key, Authorization: 'Bearer ' + SITE.sb.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) }).catch(() => {});
+  } catch (e) {} };
   track('page_view');
-  document.addEventListener('click', e => { const a = e.target.closest('[data-cta]'); if (a) track('cta_click', { path: a.dataset.cta }); const w = e.target.closest('.work a[data-slug]'); if (w) track('project_open', { path: '/work/' + w.dataset.slug }); });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-cta]'); if (a) return track('cta_click', { path: a.dataset.cta, label: 'Button: ' + a.dataset.cta });
+    const w = e.target.closest('.work a[data-slug]'); if (w) return track('project_open', { path: '/work/' + w.dataset.slug, label: 'Case study: ' + w.dataset.slug });
+    const u = e.target.closest('[data-util]'); if (u) return track('demo_open', { label: 'Demo: ' + (u.dataset.util || (u.dataset.pop || '').replace('pop-', '') || 'app') });
+    const r = e.target.closest('a[data-repo]'); if (r) return track('repo_open', { label: 'Repo: ' + r.dataset.repo });
+    const x = e.target.closest('a[href^="http"]'); if (x && x.hostname !== location.hostname) track('link_out', { label: 'Link: ' + x.hostname.replace(/^www\./, '') });
+  });
 
   /* toast */
   const toast = $('#toast'); let toastT;
