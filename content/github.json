@@ -18,7 +18,7 @@
       "stars": 0,
       "forks": 0,
       "topics": [],
-      "pushed_at": "2026-12-24T14:04:13Z",
+      "pushed_at": "2026-12-24T18:01:09Z",
       "created_at": "2024-12-19T05:50:50Z",
       "kind": "repo",
       "demo": "",
@@ -249,9 +249,9 @@
   ],
   "activity": {
     "weeks": 26,
-    "total": 23,
+    "total": 24,
     "days": {
-      "2026-12-24": 6,
+      "2026-12-24": 7,
       "2026-09-21": 2,
       "2026-10-28": 1,
       "2026-10-25": 4,
@@ -261,6 +261,12 @@
       "2026-10-06": 1
     },
     "commits": [
+      {
+        "repo": "Portfolio",
+        "msg": "Add a résumé page and PDF, offline support, release downloads and alerts",
+        "date": "2026-12-24T18:01:06Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/58c148bca750b5dab7e9a7ebd7c2eab6b7c66f9e"
+      },
       {
         "repo": "Portfolio",
         "msg": "Add GitHub activity, tag filters, Spotlight search, FiveM playground and a hidden terminal",
@@ -326,14 +332,8 @@
         "msg": "Add Android app and cross-device sync via Supabase",
         "date": "2026-10-25T16:34:47Z",
         "url": "https://github.com/nikhilSolomon/Nudge/commit/1e985dcda3c7d92c653a2d1b20577081c2511deb"
-      },
-      {
-        "repo": "nk_bodyguard",
-        "msg": "Add panel screenshots to the README",
-        "date": "2026-10-07T16:19:51Z",
-        "url": "https://github.com/nikhilSolomon/nk_bodyguard/commit/ba3f3acd966991bbbbd01dc962e601ae8c181974"
       }
     ]
   },
-  "synced_at": "2026-12-24T18:00:21.999Z"
+  "synced_at": "2026-12-24T18:29:20.466Z"
 }

@@ -14,12 +14,13 @@
 </div>
 <div id="toast" role="status"></div>
 <script>window.__SITE__ = <%- JSON.stringify({ timezone: site.timezone || 'UTC', email: site.email || '', name: site.name, static: !!(typeof staticMode !== 'undefined' && staticMode), gh: { user: gh.user.login, colors: gh.colors, hidden: gh.hidden || [] }, sb: (typeof staticMode !== 'undefined' && staticMode) ? sb : null,
-  x: { features, title: site.title, location: site.location, picker: look.picker, palettes: ['ember', 'cobalt', 'forest', 'violet', 'rose', 'graphite'],
-    nav, projects: projects.map(p => ({ t: p.title, s: p.summary, h: '/work/' + p.slug + '/', g: p.tags || [] })),
-    repos: gh.repos.map(r => ({ n: r.name, d: r.description, u: r.url, k: r.kind, l: r.language })), apps: gh.utilities.map(u => ({ n: u.name, d: u.description })),
+  x: { features, title: site.title, location: site.location, avail: site.available ? (site.availability_text || '') : '', timeline: site.timeline || [], picker: look.picker, palettes: ['ember', 'cobalt', 'forest', 'violet', 'rose', 'graphite'],
+    nav, projects: projects.map(p => ({ t: p.title, s: p.summary, h: '/work/' + p.slug + '/', g: p.tags || [], y: p.year || '' })),
+    repos: gh.repos.map(r => ({ n: r.name, d: r.description, u: r.url, k: r.kind, l: r.language, c: r.created_at })), apps: gh.utilities.map(u => ({ n: u.name, d: u.description })),
     commits: ((gh.activity || {}).commits || []).filter(c => gh.repos.some(r => r.name === c.repo)).slice(0, 8),
     about: site.about || [], skills: site.skill_groups || [], socials: (site.socials || []).filter(s => s.url) } }).replace(/</g, '\\u003c') %>;</script>
 <script src="/site.js" defer></script>
+<script src="/mac.js" defer></script>
 <script src="/extras.js" defer></script>
 </body>
 </html>

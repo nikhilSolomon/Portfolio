@@ -42,6 +42,7 @@
     { kind: 'Action', title: 'Switch to dark mode', sub: 'Appearance', run: () => setLook('theme', 'dark'), key: 'theme night' },
     { kind: 'Action', title: 'Switch to light mode', sub: 'Appearance', run: () => setLook('theme', 'light'), key: 'theme day' },
     ...(SITE.email ? [{ kind: 'Action', title: 'Copy email address', sub: SITE.email, run: () => navigator.clipboard?.writeText(SITE.email), key: 'contact mail hire' }] : []),
+    ...(window.__macActions || []),
     ...(F.terminal ? [{ kind: 'Action', title: 'Open the terminal', sub: 'Or press ` anywhere', run: () => term.open(), key: 'shell console cli' }] : [])
   ];
   const score = (q, it) => { const t = it.title.toLowerCase(), all = (it.title + ' ' + it.sub + ' ' + it.key + ' ' + it.kind).toLowerCase();

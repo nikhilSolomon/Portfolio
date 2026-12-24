@@ -5,7 +5,7 @@ const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').r
 export const headlineHtml = (h) => esc(h).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
 // Home page sections, in their default order. The admin can reorder and hide them (site.sections).
-export const SECTIONS = { work: 'Work', about: 'About', utilities: 'Side projects', games: 'FiveM', repos: 'Repos', contact: 'Contact' };
+export const SECTIONS = { work: 'Work', about: 'About', utilities: 'Side projects', games: 'FiveM', repos: 'Repos', guestbook: 'Guestbook', contact: 'Contact' };
 export const PALETTES = ['ember', 'cobalt', 'forest', 'violet', 'rose', 'graphite'];
 export const LANG_COLORS = { Swift: '#F05138', Python: '#3572A5', JavaScript: '#E8D44D', TypeScript: '#3178C6', Lua: '#5B6CFF', HTML: '#E34C26', CSS: '#663399', Go: '#00ADD8', Kotlin: '#A97BFF', Java: '#B07219', Shell: '#89E051', 'C++': '#F34B7D', C: '#888888' };
 
@@ -34,9 +34,12 @@ export function applyGithub(data, overrides = {}) {
 // `github` is the raw snapshot, `projects` the published projects in order, `sb` the public Supabase details or null.
 export function buildShell({ site, projects, github, sb = null }) {
   const gh = applyGithub(github, site.repos || {});
-  const has = { work: projects.length > 0, about: true, utilities: gh.utilities.length > 0, games: gh.games.length > 0, repos: gh.repos.length > 0, contact: true };
+  // Optional extras, each of which the admin can switch off.
+  const features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, resume: true, downloads: true, offline: true, missionControl: true, notificationCentre: true, timeMachine: true, screensaver: true, timeAware: true, guestbook: true, sounds: true, ...(site.features || {}) };
+  const has = { work: projects.length > 0, about: true, utilities: gh.utilities.length > 0, games: gh.games.length > 0, repos: gh.repos.length > 0, guestbook: !!features.guestbook, contact: true };
   const conf = (Array.isArray(site.sections) ? site.sections : []).filter(s => s && SECTIONS[s.id]);
-  for (const id of Object.keys(SECTIONS)) if (!conf.some(s => s.id === id)) conf.push({ id, on: true });
+  // A section added since the order was last saved goes in just before Contact.
+  for (const id of Object.keys(SECTIONS)) if (!conf.some(s => s.id === id)) { const at = conf.findIndex(s => s.id === 'contact'); conf.splice(at < 0 ? conf.length : at, 0, { id, on: true }); }
   const sections = conf.filter(s => s.on !== false && has[s.id]).map(s => s.id);
   const look = { palette: 'ember', picker: true, ...(site.look || {}) };
   if (!PALETTES.includes(look.palette)) look.palette = 'ember';
@@ -45,8 +48,6 @@ export function buildShell({ site, projects, github, sb = null }) {
     month: (d) => new Date(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }),
     pad: (n) => String(n).padStart(2, '0')
   };
-  // Optional extras, each of which the admin can switch off.
-  const features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, resume: true, downloads: true, offline: true, ...(site.features || {}) };
   return { site, gh, projects, sections, features, nav: sections.map(id => ({ id, label: SECTIONS[id] })), look, h, sb };
 }
 

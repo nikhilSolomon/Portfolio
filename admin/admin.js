@@ -93,7 +93,7 @@ const filePick = (label, accept, multiple, onFiles) => {
 };
 
 /* ───────── tabs ───────── */
-const TABS = { content: 'Content', layout: 'Sections & look', projects: 'Work projects', repos: 'GitHub repos', messages: 'Messages', analytics: 'Analytics', settings: 'Settings' };
+const TABS = { content: 'Content', layout: 'Sections & look', projects: 'Work projects', repos: 'GitHub repos', messages: 'Messages', notes: 'Guestbook', analytics: 'Analytics', settings: 'Settings' };
 
 function contentTab() {
   const resume = h('div', { class: 'grid2' }, field(site, ['resume_url', 'Résumé link', 'text', 'Shown as a button in the hero when set']));
@@ -129,7 +129,7 @@ function layoutTab() {
   known.forEach(id => { if (!list.some(s => s.id === id)) list.push({ id, on: true }); });
   site.sections = list;
   site.look = { palette: 'ember', picker: true, ...(site.look || {}) };
-  site.features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, resume: true, downloads: true, offline: true, ...(site.features || {}) };
+  site.features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, resume: true, downloads: true, offline: true, missionControl: true, notificationCentre: true, timeMachine: true, screensaver: true, timeAware: true, guestbook: true, sounds: true, ...(site.features || {}) };
   const box = h('div', { class: 'rows' });
   const draw = () => put(box, list.map((s, i) => h('div', { class: 'line' + (s.on ? '' : ' off') },
     h('label', { class: 'chk grow' }, h('input', { type: 'checkbox', checked: s.on, onchange: e => { s.on = e.target.checked; draw(); } }), C.sections[s.id]),
@@ -149,7 +149,15 @@ function layoutTab() {
       field(site, ['features.terminal', 'Hidden terminal, opened with the ` key', 'bool']),
       field(site, ['features.resume', 'Résumé page at /resume with a PDF made from this content (an uploaded PDF is used for the download instead, if you add one)', 'bool']),
       field(site, ['features.downloads', '"Download for Mac" buttons, shown for apps that have a release on GitHub', 'bool']),
-      field(site, ['features.offline', 'Installable site that still opens without a connection', 'bool'])));
+      field(site, ['features.offline', 'Installable site that still opens without a connection', 'bool'])),
+    group('Mac touches',
+      field(site, ['features.missionControl', 'Mission Control: a menu bar button (and F3) that shows every section as a tile', 'bool']),
+      field(site, ['features.notificationCentre', 'Notification Centre: clicking the clock opens your local time, status, latest commits and today\'s visitors', 'bool']),
+      field(site, ['features.timeMachine', 'Time Machine: a button under the timeline to travel back through career, case studies and apps by year', 'bool']),
+      field(site, ['features.screensaver', 'Screensaver: app icons drift across the screen after 75 seconds of no activity', 'bool']),
+      field(site, ['features.timeAware', 'Time-aware touches: a tint for your time of day and a line saying when a reply is likely', 'bool']),
+      field(site, ['features.sounds', 'Sound effects: an on/off switch in Appearance (off by default), volume set by the MixBar demo', 'bool']),
+      field(site, ['features.guestbook', 'Guestbook section: visitors leave sticky notes, which you approve in the Guestbook tab', 'bool'])));
 }
 
 function reposTab() {
@@ -227,6 +235,21 @@ function editProject(p, done) {
       h('div', { class: 'f' }, h('span', {}, 'Cover'), cov, h('div', {}, filePick('Upload cover', 'image/*', false, async ([f]) => { if (f) { d.cover = await upload(f, 'projects'); drawCov(); } }))),
       h('div', { class: 'f' }, h('span', {}, 'Gallery'), gal, h('div', {}, filePick('Add images', 'image/*', true, async (fs) => { for (const f of fs) d.gallery.push(await upload(f, 'projects')); drawGal(); }))))));
   scrollTo(0, 0);
+}
+
+function notesTab() {
+  const box = h('div', { class: 'rows' }, h('p', { class: 'boot' }, 'Loading…'));
+  const load = async () => {
+    const list = check(await sb.from('portfolio_notes').select('*').order('approved', { ascending: true }).order('created_at', { ascending: false }).limit(300));
+    put(box, list.length ? list.map(n => h('article', { class: 'msg' + (n.approved ? '' : ' unread') },
+      h('header', {}, h('div', {}, h('b', {}, n.name || 'Anonymous'), ' · ', n.approved ? 'on the site' : 'waiting for approval'), h('span', { class: 'mono' }, when(n.created_at))),
+      h('pre', {}, n.body),
+      h('div', { class: 'acts' },
+        h('button', { class: 'btn sm' + (n.approved ? '' : ' primary'), onclick: e => busy(e.target, async () => { check(await sb.from('portfolio_notes').update({ approved: !n.approved }).eq('id', n.id)); await load(); toast(n.approved ? 'Note hidden.' : 'Note approved. It is on the site now.'); }) }, n.approved ? 'Hide' : 'Approve'),
+        h('button', { class: 'btn sm danger', onclick: e => { if (confirm('Delete this note? This cannot be undone.')) busy(e.target, async () => { check(await sb.from('portfolio_notes').delete().eq('id', n.id)); await load(); }); } }, 'Delete')))) : h('div', { class: 'empty' }, 'No notes yet. Sticky notes left in the guestbook land here for approval.'));
+  };
+  load().catch(fail);
+  return pane('Guestbook', h('button', { class: 'btn', onclick: () => load().catch(fail) }, 'Refresh'), h('p', { class: 'help' }, 'Approved notes show on the site straight away, with no rebuild. If you have alerts set up, each new note is announced there too.'), box);
 }
 
 function messagesTab() {
@@ -402,7 +425,7 @@ function drawTabs() {
 }
 function render() {
   tabsEl = h('nav', { class: 'tabs', 'aria-label': 'Admin sections' });
-  const view = { content: contentTab, layout: layoutTab, projects: projectsTab, repos: reposTab, messages: messagesTab, analytics: analyticsTab, settings: settingsTab }[tab]();
+  const view = { content: contentTab, layout: layoutTab, projects: projectsTab, repos: reposTab, messages: messagesTab, notes: notesTab, analytics: analyticsTab, settings: settingsTab }[tab]();
   put(app, 
     h('div', { class: 'top' }, h('b', {}, 'Portfolio admin'),
       h('a', { class: 'btn sm hide-sm', href: '/', target: '_blank', rel: 'noopener' }, 'View site ↗'),

@@ -1,0 +1,25 @@
+  <section id="guestbook">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <span class="mono"><%= num %> / Guestbook</span>
+        <h2>Leave a <em>sticky.</em></h2>
+        <p>Say hello, or tell me what you would build next. Notes appear here once I have read and approved them.</p>
+      </header>
+      <div class="gb rv">
+        <form class="sticky-form" id="noteForm" novalidate>
+          <label class="sr" for="noteBody">Your note</label>
+          <textarea id="noteBody" name="body" required minlength="3" maxlength="180" placeholder="Write a note…"></textarea>
+          <div class="sf-row">
+            <input name="name" type="text" maxlength="40" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)">
+            <span class="sf-count mono" id="noteCount" aria-hidden="true">180</span>
+          </div>
+          <fieldset class="sf-colors"><legend class="sr">Note colour</legend>
+            <% ['yellow', 'pink', 'blue', 'green'].forEach((c, i) => { %><label class="c-<%= c %>"><input type="radio" name="color" value="<%= c %>"<%= i ? '' : ' checked' %>><span class="sr"><%= c %></span></label><% }) %>
+          </fieldset>
+          <label class="hp" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+          <div class="cf-foot"><div class="msg" id="noteMsg" role="status"></div><button class="btn primary" type="submit"><span>Stick it</span></button></div>
+        </form>
+        <div class="board" id="board" aria-live="polite"><p class="board-empty" id="boardEmpty">Loading notes…</p></div>
+      </div>
+    </div>
+  </section>

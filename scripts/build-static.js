@@ -40,7 +40,7 @@ const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
 // Browsers and Cloudflare cache assets for hours; a per-build version on their URLs makes every deploy show up at once.
 const ver = Date.now().toString(36);
-const stamp = (html) => html.replace(/(href|src)="(\/(?:site|extras|admin\/admin|admin\/config)\.(?:css|js))"/g, `$1="$2?v=${ver}"`);
+const stamp = (html) => html.replace(/(href|src)="(\/(?:site|extras|mac|admin\/admin|admin\/config)\.(?:css|js))"/g, `$1="$2?v=${ver}"`);
 const site = getSite(), list = projects.all();
 await write('index.html', stamp(await render('site', homeLocals(siteUrl))));
 for (const p of list) await write(`work/${p.slug}/index.html`, stamp(await render('project', projectLocals(p, siteUrl))));
@@ -85,7 +85,7 @@ await fs.copyFile(await ogImage({ key: 'default', name: site.name, title: site.h
 for (const p of list) await fs.copyFile(await ogImage({ key: p.slug, name: site.name, title: p.title, kicker: p.kicker, version: v }), path.join(out, 'og', `${p.slug}.png`));
 
 // Public assets (without the old server-side admin panel) and locally uploaded images
-for (const f of ['site.css', 'site.js', 'extras.js']) await fs.copyFile(path.join(root, 'public', f), path.join(out, f));
+for (const f of ['site.css', 'site.js', 'extras.js', 'mac.js']) await fs.copyFile(path.join(root, 'public', f), path.join(out, f));
 
 // Installable app: icons, a web manifest and a service worker that keeps the pages readable offline.
 const icon = (pad, r) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="${r}" fill="#15140F"/><g transform="translate(32 32) scale(${pad}) translate(-32 -32)"><rect x="10" y="14" width="44" height="9" rx="4.5" fill="#ECE8DF"/><circle cx="44" cy="40" r="8" fill="#FF4A1C"/></g></svg>`);
@@ -98,7 +98,7 @@ await write('manifest.webmanifest', JSON.stringify({
   icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
   shortcuts: [...(features.resume ? [{ name: 'Résumé', url: '/resume/' }] : []), { name: 'Work', url: '/#work' }, { name: 'Contact', url: '/#contact' }]
 }));
-const core = ['/', ...(features.resume ? ['/resume/', '/resume.pdf'] : []), ...list.map(p => `/work/${p.slug}/`), `/site.css?v=${ver}`, `/site.js?v=${ver}`, `/extras.js?v=${ver}`, '/manifest.webmanifest', '/icons/icon-192.png'];
+const core = ['/', ...(features.resume ? ['/resume/', '/resume.pdf'] : []), ...list.map(p => `/work/${p.slug}/`), `/site.css?v=${ver}`, `/site.js?v=${ver}`, `/extras.js?v=${ver}`, `/mac.js?v=${ver}`, '/manifest.webmanifest', '/icons/icon-192.png'];
 await write('sw.js', features.offline
   ? (await fs.readFile(path.join(root, 'public', 'sw.js'), 'utf8')).replace("'__VERSION__'", json(ver)).replace("'__CORE__'", json(core))
   : `// Offline support is switched off: remove any copy an earlier visit installed.\nself.addEventListener('install', () => self.skipWaiting());\nself.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => self.registration.unregister())));\n`);
