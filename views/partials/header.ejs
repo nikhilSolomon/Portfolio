@@ -46,7 +46,7 @@
   <% } else { %>
   <p class="pop-desc"><%= u.description %></p>
   <% } %>
-  <div class="pop-f"><span class="meta"><%- repoMeta(u) %></span><a href="<%= u.url %>" target="_blank" rel="noopener">Source ↗</a></div>
+  <div class="pop-f"><span class="meta"><%- repoMeta(u) %></span><span class="pop-links"><% if (features.downloads && u.release) { %><a href="<%= u.release.url %>" rel="noopener" data-cta="Download <%= u.name %>">Download <%= u.release.tag %> ↓</a><% } %><a href="<%= u.url %>" target="_blank" rel="noopener">Source ↗</a></span></div>
 </div>
 <% }) %>
 

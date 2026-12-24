@@ -1,0 +1,66 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main class="cv-page" id="top">
+  <div class="wrap">
+    <div class="cv-tools">
+      <a class="lnk" href="/">← Back to the site</a>
+      <div class="cta">
+        <a class="btn primary" href="<%= site.resume_url || '/resume.pdf' %>" download="<%= cv.file %>" data-cta="resume-pdf"><span>Download PDF ↓</span></a>
+        <button class="btn" id="cvPrint" type="button"><span>Print</span></button>
+      </div>
+    </div>
+    <article class="cv">
+      <header class="cv-head">
+        <div>
+          <h1><%= cv.name %></h1>
+          <p class="cv-role"><%= cv.title %></p>
+        </div>
+        <ul class="cv-contact">
+          <% if (cv.location) { %><li><%= cv.location %></li><% } %>
+          <% if (cv.email) { %><li><a href="mailto:<%= cv.email %>"><%= cv.email %></a></li><% } %>
+          <% cv.links.forEach(l => { %><li><a href="<%= l.url %>" target="_blank" rel="noopener"><%= l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') %></a></li><% }) %>
+        </ul>
+      </header>
+
+      <% if (cv.summary) { %><section><h2>Summary</h2><p><%= cv.summary %></p></section><% } %>
+
+      <% if (cv.experience.length) { %>
+      <section><h2>Experience</h2>
+        <% cv.experience.forEach(e => { %><div class="cv-item"><div class="cv-row"><h3><%= e.title %></h3><span><%= e.when %></span></div><p><%= e.text %></p></div><% }) %>
+      </section>
+      <% } %>
+
+      <% if (cv.focus.length) { %>
+      <section><h2>What I do</h2>
+        <ul class="cv-list"><% cv.focus.forEach(f => { %><li><b><%= f.title %>.</b> <%= f.text %></li><% }) %></ul>
+      </section>
+      <% } %>
+
+      <% if (cv.projects.length) { %>
+      <section><h2>Selected work</h2>
+        <% cv.projects.forEach(p => { %><div class="cv-item"><div class="cv-row"><h3><a href="<%= p.path %>"><%= p.title %></a></h3><span><%= [p.kicker, p.year].filter(Boolean).join(' · ') %></span></div><p><%= p.summary %></p><% if (p.tags.length) { %><p class="cv-tags"><%= p.tags.join(', ') %></p><% } %></div><% }) %>
+      </section>
+      <% } %>
+
+      <% if (cv.skills.length) { %>
+      <section><h2>Skills</h2>
+        <dl class="cv-skills"><% cv.skills.forEach(g => { %><div><dt><%= g.name %></dt><dd><%= (g.items || []).join(', ') %></dd></div><% }) %></dl>
+      </section>
+      <% } %>
+
+      <% if (cv.side.length) { %>
+      <section><h2>Open source</h2>
+        <% cv.side.forEach(s => { %><div class="cv-item"><div class="cv-row"><h3><a href="<%= s.url %>" target="_blank" rel="noopener"><%= s.name %></a></h3><span><%= s.kind %></span></div><p><%= s.text %></p></div><% }) %>
+      </section>
+      <% } %>
+
+      <% if (cv.education.length) { %>
+      <section><h2>Education</h2>
+        <% cv.education.forEach(e => { %><div class="cv-item"><div class="cv-row"><h3><%= e.title %></h3><span><%= e.when %></span></div><p><%= e.text %></p></div><% }) %>
+      </section>
+      <% } %>
+    </article>
+  </div>
+</main>
+<script>document.getElementById('cvPrint').addEventListener('click', function () { window.print(); });</script>
+<%- include('partials/footer') %>

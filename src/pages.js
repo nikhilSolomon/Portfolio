@@ -4,6 +4,7 @@ import { getSite, projects } from './db.js';
 import { githubData } from './github.js';
 import { buildShell, homeData, projectData, headlineHtml, SECTIONS, PALETTES } from './shell.js';
 import { SB, sbOn } from './remote.js';
+import { resumeModel } from './resume.js';
 
 marked.setOptions({ gfm: true, breaks: false });
 export const md = (s) => marked.parse(s || '');
@@ -18,8 +19,12 @@ export function notFoundLocals(path, siteUrl, opts = {}) {
   const s = shell(), { site } = s;
   return { ...s, path, ...opts, meta: { title: `Page not found — ${site.name}`, description: '', url: siteUrl + path, image: siteUrl + '/og/default.png', type: 'website' } };
 }
+export function resumeLocals(siteUrl, opts = {}) {
+  const s = shell(), { site } = s;
+  return { ...s, cv: resumeModel(s, siteUrl), ...opts, meta: { title: `Résumé — ${site.name}`, description: `Résumé of ${site.name}, ${site.title}${site.location ? ' in ' + site.location : ''}: experience, selected work and skills.`, url: siteUrl + '/resume/', image: siteUrl + '/og/default.png', type: 'profile' } };
+}
 export function sitemapXml(siteUrl) {
-  const urls = [{ loc: siteUrl + '/', pri: '1.0' }, ...projects.all().map(p => ({ loc: `${siteUrl}/work/${p.slug}/`, pri: '0.7', mod: p.updated_at }))];
+  const urls = [{ loc: siteUrl + '/', pri: '1.0' }, ...(shell().features.resume ? [{ loc: siteUrl + '/resume/', pri: '0.8' }] : []), ...projects.all().map(p => ({ loc: `${siteUrl}/work/${p.slug}/`, pri: '0.7', mod: p.updated_at }))];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u.loc}</loc>${u.mod ? `<lastmod>${u.mod.slice(0, 10)}</lastmod>` : ''}<priority>${u.pri}</priority></url>`).join('\n')}\n</urlset>`;
 }
 export const robotsTxt = (siteUrl) => `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${siteUrl}/sitemap.xml\n`;

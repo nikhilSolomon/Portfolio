@@ -129,7 +129,7 @@ function layoutTab() {
   known.forEach(id => { if (!list.some(s => s.id === id)) list.push({ id, on: true }); });
   site.sections = list;
   site.look = { palette: 'ember', picker: true, ...(site.look || {}) };
-  site.features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, ...(site.features || {}) };
+  site.features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, resume: true, downloads: true, offline: true, ...(site.features || {}) };
   const box = h('div', { class: 'rows' });
   const draw = () => put(box, list.map((s, i) => h('div', { class: 'line' + (s.on ? '' : ' off') },
     h('label', { class: 'chk grow' }, h('input', { type: 'checkbox', checked: s.on, onchange: e => { s.on = e.target.checked; draw(); } }), C.sections[s.id]),
@@ -146,7 +146,10 @@ function layoutTab() {
       field(site, ['features.spotlight', 'Spotlight search: a search button in the menu bar, also opened with ⌘K or /', 'bool']),
       field(site, ['features.commitNote', 'Notification with your latest commit, shown once per visit on the home page', 'bool']),
       field(site, ['features.playground', 'FiveM playground under the featured script (nk_bodyguard only)', 'bool']),
-      field(site, ['features.terminal', 'Hidden terminal, opened with the ` key', 'bool'])));
+      field(site, ['features.terminal', 'Hidden terminal, opened with the ` key', 'bool']),
+      field(site, ['features.resume', 'Résumé page at /resume with a PDF made from this content (an uploaded PDF is used for the download instead, if you add one)', 'bool']),
+      field(site, ['features.downloads', '"Download for Mac" buttons, shown for apps that have a release on GitHub', 'bool']),
+      field(site, ['features.offline', 'Installable site that still opens without a connection', 'bool'])));
 }
 
 function reposTab() {
@@ -286,7 +289,33 @@ function settingsTab() {
   const state = h('small', { class: 'help' }, 'Checking…');
   sb.from('portfolio_private').select('key').eq('key', 'github_token').maybeSingle().then(({ data }) => { state.textContent = data ? 'A token is saved. Paste a new one to replace it.' : 'No token saved yet.'; });
   const pass = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'At least 8 characters' });
+  // Alerts: where new-message notices and the weekly summary are sent. Kept in portfolio_private, readable only by the admin login.
+  const al = { discord: '', email: '', resend_key: '', on_message: true, weekly: true };
+  const alIn = { discord: h('input', { type: 'password', autocomplete: 'off', placeholder: 'https://discord.com/api/webhooks/…' }), email: h('input', { type: 'email', autocomplete: 'off', placeholder: 'you@example.com' }),
+    resend_key: h('input', { type: 'password', autocomplete: 'off', placeholder: 're_…' }), on_message: h('input', { type: 'checkbox' }), weekly: h('input', { type: 'checkbox' }) };
+  const alState = h('small', { class: 'help' }, 'Checking…');
+  const alPaint = () => { for (const k of ['discord', 'email', 'resend_key']) alIn[k].value = al[k] || ''; alIn.on_message.checked = al.on_message !== false; alIn.weekly.checked = al.weekly !== false;
+    alState.textContent = al.discord || (al.email && al.resend_key) ? 'Alerts are set up.' : 'Nothing is set up yet, so no alerts are sent.'; };
+  sb.from('portfolio_private').select('value').eq('key', 'alerts').maybeSingle().then(({ data }) => { try { Object.assign(al, JSON.parse(data?.value || '{}')); } catch (e) {} alPaint(); });
+  const alSave = async () => {
+    const next = { discord: alIn.discord.value.trim(), email: alIn.email.value.trim(), resend_key: alIn.resend_key.value.trim(), on_message: alIn.on_message.checked, weekly: alIn.weekly.checked };
+    if (next.discord && !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(next.discord)) throw new Error('That does not look like a Discord webhook URL.');
+    if (!!next.email !== !!next.resend_key) throw new Error('Email alerts need both an address and a Resend API key.');
+    check(await sb.from('portfolio_private').upsert({ key: 'alerts', value: JSON.stringify(next) })); Object.assign(al, next); alPaint();
+  };
   return pane('Settings', null,
+    group('Alerts',
+      h('p', { class: 'help' }, 'Get told when someone writes through the contact form, and get a summary of the week every Monday at 9:00 India time. Use Discord, email, or both.'),
+      h('label', { class: 'f' }, h('span', {}, 'Discord webhook URL'), alIn.discord, h('small', { class: 'help' }, 'In Discord: Server settings › Integrations › Webhooks › New webhook › Copy webhook URL.')),
+      h('div', { class: 'grid2', style: 'align-items:start' },
+        h('label', { class: 'f' }, h('span', {}, 'Email alerts to'), alIn.email),
+        h('label', { class: 'f' }, h('span', {}, 'Resend API key'), alIn.resend_key, h('small', { class: 'help' }, 'Email is sent through resend.com (free). Without a verified domain it only delivers to the address you signed up there with.'))),
+      h('label', { class: 'chk' }, alIn.on_message, h('span', {}, 'Alert me about each new message')),
+      h('label', { class: 'chk' }, alIn.weekly, h('span', {}, 'Send the weekly summary')),
+      alState,
+      h('div', { class: 'acts' },
+        h('button', { class: 'btn primary', onclick: e => busy(e.target, async () => { await alSave(); toast('Alert settings saved.'); }) }, 'Save alerts'),
+        h('button', { class: 'btn', onclick: e => busy(e.target, async () => { await alSave(); const r = check(await sb.rpc('portfolio_test_alert')); toast(r === 'sent' ? 'Test alert sent. It should arrive within a few seconds.' : 'Add a Discord webhook or email details first.'); }) }, 'Save and send a test'))),
     group('Publish button',
       h('p', { class: 'help' }, 'Publish rebuilds the live site straight away by starting the GitHub Actions workflow. For that it needs a GitHub token that can do one thing only:'),
       h('ol', { class: 'help' },

@@ -211,6 +211,98 @@ end $$;
 revoke all on function public.portfolio_stats(int, text) from public, anon;
 grant execute on function public.portfolio_stats(int, text) to authenticated;
 
+-- 4b. Alerts: new contact messages and a weekly summary, sent to Discord and/or email -------------------------
+-- Where to send them is set in the admin under Settings > Alerts and stored in portfolio_private (key 'alerts').
+-- pg_net makes the outgoing request from the database; pg_cron runs the weekly summary.
+create extension if not exists pg_net;
+create extension if not exists pg_cron;
+
+create or replace function public.portfolio_notify(subject text, body text) returns void
+  language plpgsql security definer set search_path = public as $$
+declare cfg jsonb;
+begin
+  select value::jsonb into cfg from public.portfolio_private where key = 'alerts';
+  if cfg is null then return; end if;
+  if coalesce(cfg->>'discord', '') ~ '^https://(discord|discordapp)\.com/api/webhooks/' then
+    perform net.http_post(
+      url := cfg->>'discord',
+      body := jsonb_build_object('username', 'Portfolio', 'content', left('**' || subject || '**' || E'\n' || body, 1900), 'allowed_mentions', jsonb_build_object('parse', '[]'::jsonb)),
+      headers := '{"Content-Type": "application/json"}'::jsonb);
+  end if;
+  if coalesce(cfg->>'resend_key', '') <> '' and coalesce(cfg->>'email', '') <> '' then
+    perform net.http_post(
+      url := 'https://api.resend.com/emails',
+      body := jsonb_build_object('from', coalesce(nullif(cfg->>'from', ''), 'Portfolio <onboarding@resend.dev>'), 'to', jsonb_build_array(cfg->>'email'), 'subject', subject, 'text', body),
+      headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || (cfg->>'resend_key')));
+  end if;
+exception when others then null;   -- an alert that cannot be sent must never block the thing that caused it
+end $$;
+revoke all on function public.portfolio_notify(text, text) from public, anon, authenticated;
+
+create or replace function public.portfolio_messages_alert() returns trigger
+  language plpgsql security definer set search_path = public as $$
+declare cfg jsonb;
+begin
+  select value::jsonb into cfg from public.portfolio_private where key = 'alerts';
+  if cfg is not null and coalesce((cfg->>'on_message')::boolean, true) then
+    perform public.portfolio_notify('New message from ' || new.name,
+      'From: ' || new.name || ' <' || new.email || '>' || E'\n'
+      || case when new.subject <> '' then 'Subject: ' || new.subject || E'\n' else '' end
+      || E'\n' || left(new.body, 1200));
+  end if;
+  return new;
+exception when others then return new;
+end $$;
+drop trigger if exists portfolio_messages_alert on public.portfolio_messages;
+create trigger portfolio_messages_alert after insert on public.portfolio_messages
+  for each row execute function public.portfolio_messages_alert();
+
+create or replace function public.portfolio_weekly() returns void
+  language plpgsql security definer set search_path = public as $$
+declare cfg jsonb; v int; u int; c int; before int; m int; pages text; places text; clicks text;
+begin
+  select value::jsonb into cfg from public.portfolio_private where key = 'alerts';
+  if cfg is null or not coalesce((cfg->>'weekly')::boolean, true) then return; end if;
+  select count(*) filter (where type = 'view'), count(distinct created_at::date::text || visitor) filter (where type = 'view'), count(*) filter (where type = 'click')
+    into v, u, c from public.portfolio_events where created_at > now() - interval '7 days';
+  select count(*) into before from public.portfolio_events where type = 'view' and created_at > now() - interval '14 days' and created_at <= now() - interval '7 days';
+  select count(*) into m from public.portfolio_messages where created_at > now() - interval '7 days';
+  select coalesce(string_agg(n || '  ' || path, E'\n' order by n desc), 'none') into pages
+    from (select path, count(*) n from public.portfolio_events where type = 'view' and created_at > now() - interval '7 days' group by path order by n desc limit 5) x;
+  select coalesce(string_agg(n || '  ' || case when country = '' then 'unknown' else country end, E'\n' order by n desc), 'none') into places
+    from (select country, count(*) n from public.portfolio_events where type = 'view' and created_at > now() - interval '7 days' group by country order by n desc limit 5) x;
+  select coalesce(string_agg(n || '  ' || label, E'\n' order by n desc), 'none') into clicks
+    from (select label, count(*) n from public.portfolio_events where type = 'click' and created_at > now() - interval '7 days' group by label order by n desc limit 5) x;
+  perform public.portfolio_notify('Your site this week: ' || v || ' views, ' || u || ' visitors',
+    'Last 7 days' || E'\n'
+    || 'Views: ' || v || ' (the week before: ' || before || ')' || E'\n'
+    || 'Visitors: ' || u || E'\n'
+    || 'Clicks: ' || c || E'\n'
+    || 'New messages: ' || m || E'\n\n'
+    || 'Top pages' || E'\n' || pages || E'\n\n'
+    || 'Top countries' || E'\n' || places || E'\n\n'
+    || 'Most clicked' || E'\n' || clicks);
+end $$;
+revoke all on function public.portfolio_weekly() from public, anon, authenticated;
+
+-- "Send a test" in the admin.
+create or replace function public.portfolio_test_alert() returns text
+  language plpgsql security definer set search_path = public as $$
+declare cfg jsonb;
+begin
+  if not public.portfolio_is_admin() then raise exception 'Admins only.'; end if;
+  select value::jsonb into cfg from public.portfolio_private where key = 'alerts';
+  if cfg is null or (coalesce(cfg->>'discord', '') = '' and (coalesce(cfg->>'resend_key', '') = '' or coalesce(cfg->>'email', '') = '')) then return 'none'; end if;
+  perform public.portfolio_notify('Test alert', 'Alerts from your portfolio are working.');
+  return 'sent';
+end $$;
+revoke all on function public.portfolio_test_alert() from public, anon;
+grant execute on function public.portfolio_test_alert() to authenticated;
+
+-- Every Monday at 03:30 UTC (9:00 in India).
+select cron.unschedule(jobid) from cron.job where jobname = 'portfolio-weekly';
+select cron.schedule('portfolio-weekly', '30 3 * * 1', 'select public.portfolio_weekly()');
+
 -- 5. Make yourself the admin -------------------------------------------------------------------------------
 -- First create your login in Dashboard > Authentication > Users > Add user (tick "Auto confirm user"),
 -- then run the line below with your email in place of YOUR_EMAIL:

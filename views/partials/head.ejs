@@ -21,7 +21,10 @@
 <meta name="theme-color" content="#ECE8DF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F0E0C" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%2315140F'/><rect x='10' y='14' width='44' height='9' rx='4.5' fill='%23ECE8DF'/><circle cx='44' cy='40' r='8' fill='%23FF4A1C'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<% if (features.offline) { %><link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="<%= site.name %>">
+<% } %><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/site.css">

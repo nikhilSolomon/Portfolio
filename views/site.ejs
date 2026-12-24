@@ -22,7 +22,7 @@
             <% if (sections.includes('work')) { %><a class="btn primary" href="#work"><span>See the work</span></a><% } %>
             <% if (sections.includes('contact')) { %><a class="btn" href="#contact"><span>Get in touch</span></a><% } %>
             <a class="btn" href="<%= gh.user.url %>" target="_blank" rel="noopener" data-cta="github"><span>GitHub ↗</span></a>
-            <% if (site.resume_url) { %><a class="btn" href="<%= site.resume_url %>" target="_blank" rel="noopener" data-cta="resume"><span>Résumé ↓</span></a><% } %>
+            <% if (features.resume) { %><a class="btn" href="/resume/" data-cta="resume"><span>Résumé</span></a><% } else if (site.resume_url) { %><a class="btn" href="<%= site.resume_url %>" target="_blank" rel="noopener" data-cta="resume"><span>Résumé ↓</span></a><% } %>
           </div>
         </div>
         <aside class="widget" aria-label="At a glance">

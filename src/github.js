@@ -50,6 +50,18 @@ function findIcon(repo, paths) {
 }
 const findShots = (repo, paths) => paths.filter(p => /(^|\/)screenshots?\/[^/]+\.(png|jpe?g|webp)$/i.test(p)).sort().slice(0, 5).map(p => rawUrl(repo, p));
 
+// Latest published release of a repo, with the downloadable Mac build if one is attached.
+// Returns null when the repo has no release and undefined when GitHub could not be asked (so the last known one is kept).
+async function latestRelease(repo) {
+  try {
+    const list = await api(`/repos/${repo.full_name}/releases?per_page=30`), live = list.filter(r => !r.draft && !r.prerelease);
+    if (!live.length) return null;
+    const r = live[0], asset = (r.assets || []).find(a => /\.(dmg|pkg|zip)$/i.test(a.name));
+    return { tag: r.tag_name, name: r.name || r.tag_name, page: r.html_url, url: asset ? asset.browser_download_url : r.html_url, file: asset ? asset.name : '', size: asset ? asset.size : 0,
+      published_at: r.published_at, downloads: list.reduce((n, x) => n + (x.assets || []).reduce((m, a) => m + a.download_count, 0), 0) };
+  } catch { return undefined; }
+}
+
 export async function syncGithub() {
   const [user, raw] = await Promise.all([api(`/users/${GH_USER}`), api(`/users/${GH_USER}/repos?per_page=100&sort=pushed`)]);
   const repos = [];
@@ -59,11 +71,13 @@ export async function syncGithub() {
     const utility = !!extra.utility || !!extra.demo || topics.some(t => UTILITY_TOPICS.includes(t));
     const game = !utility && (r.language === 'Lua' || topics.some(t => GAME_TOPICS.includes(t)));
     const paths = utility || game ? await repoFiles(r) : [];
+    const rel = utility ? await latestRelease(r) : null;
     repos.push({
       name: r.name, description: r.description || '', url: r.html_url, homepage: r.homepage || '', language: r.language || '',
       stars: r.stargazers_count, forks: r.forks_count, topics, pushed_at: r.pushed_at, created_at: r.created_at,
       kind: utility ? 'utility' : game ? 'game' : 'repo', demo: extra.demo || '', icon: utility ? findIcon(r, paths) : null,
-      shots: game ? findShots(r, paths) : [], points: extra.points || []
+      shots: game ? findShots(r, paths) : [], points: extra.points || [],
+      release: rel === undefined ? ((githubData().repos || []).find(x => x.name === r.name)?.release || null) : rel
     });
   }
   // Recent activity: commits in these repos over the last 26 weeks, for the heatmap and the "latest commits" list.

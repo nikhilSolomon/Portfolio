@@ -22,9 +22,11 @@ const domain = new URL(siteUrl).hostname;
 const remote = (await pullContent(siteUrl)) || (sbOn() ? { site: DEFAULT_SITE, projects: DEFAULT_PROJECTS, source: 'the built-in defaults' } : null);
 if (remote) process.env.DATA_DIR = await fs.mkdtemp(path.join(os.tmpdir(), 'portfolio-build-'));
 const { DATA_DIR, seedIfEmpty, replaceContent, projects, getSite } = await import('../src/db.js');
-const { homeLocals, projectLocals, notFoundLocals, sitemapXml, robotsTxt, SECTIONS, PALETTES } = await import('../src/pages.js');
+const { homeLocals, projectLocals, notFoundLocals, resumeLocals, sitemapXml, robotsTxt, SECTIONS, PALETTES } = await import('../src/pages.js');
 const { ogImage } = await import('../src/og.js');
 const { syncGithub, githubData } = await import('../src/github.js');
+const { resumePdf } = await import('../src/resume.js');
+const { default: sharp } = await import('sharp');
 
 seedIfEmpty();
 if (remote) { replaceContent(remote); console.log(`Content: ${remote.projects.length} projects from ${remote.source}.`); }
@@ -43,6 +45,12 @@ const site = getSite(), list = projects.all();
 await write('index.html', stamp(await render('site', homeLocals(siteUrl))));
 for (const p of list) await write(`work/${p.slug}/index.html`, stamp(await render('project', projectLocals(p, siteUrl))));
 await write('404.html', stamp(await render('404', notFoundLocals('', siteUrl))));
+// Résumé: a page and a PDF made from the same content. An uploaded PDF (site.resume_url) wins for the download button.
+const cvLocals = resumeLocals(siteUrl), features = cvLocals.features;
+if (features.resume) {
+  await write('resume/index.html', stamp(await render('resume', cvLocals)));
+  await write('resume.pdf', await resumePdf(cvLocals.cv));
+}
 await write('sitemap.xml', sitemapXml(siteUrl));
 await write('robots.txt', robotsTxt(siteUrl));
 await write('CNAME', domain + '\n');            // GitHub Pages custom domain
@@ -78,6 +86,22 @@ for (const p of list) await fs.copyFile(await ogImage({ key: p.slug, name: site.
 
 // Public assets (without the old server-side admin panel) and locally uploaded images
 for (const f of ['site.css', 'site.js', 'extras.js']) await fs.copyFile(path.join(root, 'public', f), path.join(out, f));
+
+// Installable app: icons, a web manifest and a service worker that keeps the pages readable offline.
+const icon = (pad, r) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="${r}" fill="#15140F"/><g transform="translate(32 32) scale(${pad}) translate(-32 -32)"><rect x="10" y="14" width="44" height="9" rx="4.5" fill="#ECE8DF"/><circle cx="44" cy="40" r="8" fill="#FF4A1C"/></g></svg>`);
+await fs.mkdir(path.join(out, 'icons'), { recursive: true });
+for (const [name, size, pad, r] of [['icon-192.png', 192, 1, 15], ['icon-512.png', 512, 1, 15], ['maskable-512.png', 512, 0.72, 0], ['apple-touch-icon.png', 180, 0.86, 0]])
+  await sharp(icon(pad, r), { density: 600 }).resize(size, size).png().toFile(path.join(out, 'icons', name));
+await write('manifest.webmanifest', JSON.stringify({
+  name: site.name, short_name: site.name.split(' ')[0], description: (site.seo && site.seo.description) || site.intro || site.title, lang: 'en',
+  start_url: '/', scope: '/', display: 'standalone', background_color: '#0F0E0C', theme_color: '#0F0E0C',
+  icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
+  shortcuts: [...(features.resume ? [{ name: 'Résumé', url: '/resume/' }] : []), { name: 'Work', url: '/#work' }, { name: 'Contact', url: '/#contact' }]
+}));
+const core = ['/', ...(features.resume ? ['/resume/', '/resume.pdf'] : []), ...list.map(p => `/work/${p.slug}/`), `/site.css?v=${ver}`, `/site.js?v=${ver}`, `/extras.js?v=${ver}`, '/manifest.webmanifest', '/icons/icon-192.png'];
+await write('sw.js', features.offline
+  ? (await fs.readFile(path.join(root, 'public', 'sw.js'), 'utf8')).replace("'__VERSION__'", json(ver)).replace("'__CORE__'", json(core))
+  : `// Offline support is switched off: remove any copy an earlier visit installed.\nself.addEventListener('install', () => self.skipWaiting());\nself.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => self.registration.unregister())));\n`);
 for (const dir of [path.join(DATA_DIR, 'uploads'), path.join(root, 'content', 'uploads')]) {
   try { await fs.cp(dir, path.join(out, 'uploads'), { recursive: true, filter: s => !s.endsWith('.gitkeep') }); } catch {}
 }

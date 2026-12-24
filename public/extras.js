@@ -10,6 +10,15 @@
   const setLook = (k, v) => { document.documentElement.dataset[k] = v; try { localStorage.setItem(k, v); } catch (e) {} $$(`[data-set-${k}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[k === 'theme' ? 'setTheme' : 'setPalette'] === v)); };
   const ago = (iso) => { const s = (Date.now() - new Date(iso)) / 1000; if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; const d = s / 86400; return d < 14 ? Math.round(d) + ' d ago' : d < 60 ? Math.round(d / 7) + ' wk ago' : Math.round(d / 30.4) + ' mo ago'; };
 
+  /* ───── installable and readable offline (not inside the admin preview) ───── */
+  if ('serviceWorker' in navigator && SITE.static && self === top) {
+    if (F.offline) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    else navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+    const tell = (m) => { const t = $('#toast'); if (!t) return; t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); };
+    addEventListener('offline', () => tell('You are offline. Showing the saved copy.'));
+    addEventListener('online', () => tell('Back online.'));
+  }
+
   /* ───── case studies: filter by tag ───── */
   const tagBar = $('#workTags'), workItems = $$('#work ol.work > li');
   if (tagBar && workItems.length) {
@@ -26,6 +35,7 @@
   const openApp = (name) => { const b = $(`.bar [data-pop="pop-${CSS.escape(name)}"]`); if (b) { scrollTo({ top: 0 }); b.click(); } else go('/#utilities'); };
   const items = [
     ...(X.nav || []).map(n => ({ kind: 'Section', title: n.label, sub: 'Jump to this part of the home page', run: () => go('/#' + n.id), key: n.id })),
+    ...(F.resume ? [{ kind: 'Page', title: 'Résumé', sub: 'Experience, work and skills on one page, with a PDF', run: () => go('/resume/'), key: 'resume cv pdf download' }] : []),
     ...(X.projects || []).map(p => ({ kind: 'Case study', title: p.t, sub: p.s, run: () => go(p.h), key: p.h.split('/')[2] + ' ' + (p.g || []).join(' ') })),
     ...(X.apps || []).map(a => ({ kind: 'App demo', title: a.n, sub: a.d || 'Open the working demo', run: () => openApp(a.n), key: 'app utility demo' })),
     ...(X.repos || []).filter(r => r.k !== 'utility').map(r => ({ kind: r.k === 'game' ? 'FiveM script' : 'Repo', title: r.n, sub: r.d || 'On GitHub', run: () => go(r.u), key: (r.l || '') + ' github' })),
