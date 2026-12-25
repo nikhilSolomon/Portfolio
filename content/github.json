@@ -13,7 +13,7 @@
       "name": "RoutePlanner",
       "description": "Route planner web app: compare car, motorbike, transit, cycle and walking routes with live traffic, then check the destination's Street View, parking, photos and reviews. Installs on iPhone and Android.",
       "url": "https://github.com/nikhilSolomon/RoutePlanner",
-      "homepage": "https://nikhilsolomon.github.io/RoutePlanner/",
+      "homepage": "https://nikhilsolomon.com/routes/",
       "language": "TypeScript",
       "stars": 0,
       "forks": 0,
@@ -26,7 +26,7 @@
         "typescript",
         "vite"
       ],
-      "pushed_at": "2026-12-25T07:47:00Z",
+      "pushed_at": "2026-12-25T08:22:14Z",
       "created_at": "2026-12-25T07:35:14Z",
       "kind": "repo",
       "demo": "",
@@ -44,7 +44,7 @@
       "stars": 0,
       "forks": 0,
       "topics": [],
-      "pushed_at": "2026-12-25T07:37:12Z",
+      "pushed_at": "2026-12-25T07:48:27Z",
       "created_at": "2024-12-19T05:50:50Z",
       "kind": "repo",
       "demo": "",
@@ -275,9 +275,9 @@
   ],
   "activity": {
     "weeks": 26,
-    "total": 30,
+    "total": 32,
     "days": {
-      "2026-12-25": 3,
+      "2026-12-25": 5,
       "2026-12-24": 10,
       "2026-09-21": 2,
       "2026-10-28": 1,
@@ -288,6 +288,18 @@
       "2026-10-06": 1
     },
     "commits": [
+      {
+        "repo": "RoutePlanner",
+        "msg": "Point the live app links at nikhilsolomon.com/routes",
+        "date": "2026-12-25T08:22:11Z",
+        "url": "https://github.com/nikhilSolomon/RoutePlanner/commit/ebe80b6195e7c0cb92ce3a41481a048dd5e7a788"
+      },
+      {
+        "repo": "Portfolio",
+        "msg": "Mark repos that have a live site, and add Route Planner's link",
+        "date": "2026-12-25T07:48:24Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/2a896346669dc99dcdc6f67859272c9cda25df93"
+      },
       {
         "repo": "RoutePlanner",
         "msg": "Add the live app link and suggest the app's own folder for the key",
@@ -347,20 +359,8 @@
         "msg": "Version asset URLs per build so deploys are not held back by caches",
         "date": "2026-12-24T13:12:46Z",
         "url": "https://github.com/nikhilSolomon/Portfolio/commit/48aa661a4774a910869d394ef35a3ef10e6addcb"
-      },
-      {
-        "repo": "Portfolio",
-        "msg": "Add visitor analytics to the site and admin",
-        "date": "2026-12-24T13:09:16Z",
-        "url": "https://github.com/nikhilSolomon/Portfolio/commit/ebcc07c38722cf069cd9b2e2709598cf9be58745"
-      },
-      {
-        "repo": "Portfolio",
-        "msg": "Add an instant preview to the admin",
-        "date": "2026-12-24T12:08:08Z",
-        "url": "https://github.com/nikhilSolomon/Portfolio/commit/e176cc6816c054e754c6c19806b4ce50e70402fc"
       }
     ]
   },
-  "synced_at": "2026-12-25T07:48:00.981Z"
+  "synced_at": "2026-12-25T08:22:38.760Z"
 }

@@ -105,6 +105,10 @@ npm run preview    # serves dist/ at http://localhost:4173 to check it
 
 In static mode the contact form opens the visitor's email app with the message pre-filled, and analytics is off. Everything else, including the project modal and per-project URLs, works the same. `.github/workflows/pages.yml` builds and publishes `dist/` to GitHub Pages on every push to `main`. To ship content you edited in the local admin, run `npm run export` first and commit the `content/` folder; the build uses it when there is no database.
 
+## Apps served from this domain
+
+`https://nikhilsolomon.com/routes/` is [Route Planner](https://github.com/nikhilSolomon/RoutePlanner), a separate repository. The Pages workflow clones it, builds it and copies the result into `dist/routes/` after the site itself is built, so it is not part of a local `npm run build`. A change pushed to that repository reaches this domain at the next build here: the next push, the six-hourly schedule, or "Run workflow" on the Actions tab. The site's service worker leaves `/routes/` alone, because the app has its own.
+
 ## Deploy
 
 See [DEPLOY.md](DEPLOY.md) for Render (simplest), Docker on a VPS, and pointing `nikhilsolomon.com` at it.

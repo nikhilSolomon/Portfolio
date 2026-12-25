@@ -17,7 +17,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     // The admin, Cloudflare's own endpoints and the worker itself always go to the network.
-    if (/^\/(admin|cdn-cgi)(\/|$)/.test(url.pathname) || url.pathname === '/sw.js' || url.pathname === '/content.json') return;
+    // So does /routes/, a separate app with its own service worker (see the Pages workflow).
+    if (/^\/(admin|cdn-cgi|routes)(\/|$)/.test(url.pathname) || url.pathname === '/sw.js' || url.pathname === '/content.json') return;
     if (req.mode === 'navigate') {
       // Pages: the network first so a visit always gets the newest build, the saved copy when offline or the network stalls.
       const saved = () => caches.match(url.pathname, { ignoreSearch: true }).then(r => r || caches.match('/'));

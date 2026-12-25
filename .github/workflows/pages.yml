@@ -32,6 +32,18 @@ jobs:
           # Content store (repo Settings > Secrets and variables > Actions > Variables). Both values are public by design.
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      # Route Planner (github.com/nikhilSolomon/RoutePlanner) is served from this domain at /routes/.
+      # It is a self-contained static app with relative paths, so its build is copied in as a folder.
+      # If it cannot be built the deploy stops here, which leaves the last good site in place.
+      - name: Build Route Planner into /routes/
+        run: |
+          git clone --depth 1 https://github.com/nikhilSolomon/RoutePlanner.git "$RUNNER_TEMP/route-planner"
+          cd "$RUNNER_TEMP/route-planner"
+          npm ci
+          npm run build
+          mkdir -p "$GITHUB_WORKSPACE/dist/routes"
+          cp -R dist/. "$GITHUB_WORKSPACE/dist/routes/"
+          test -f "$GITHUB_WORKSPACE/dist/routes/index.html"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
