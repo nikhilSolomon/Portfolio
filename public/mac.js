@@ -155,33 +155,43 @@
     actions.push({ kind: 'Action', title: 'Time Machine', sub: 'Travel back through the years', run: open, key: 'timeline history career backup' });
   }
 
-  /* ───── screensaver: app icons drift about after a minute of nothing ───── */
+  /* ───── screensaver: a quiet lock screen (clock, date, name, the apps in a dock) after a minute of nothing ───── */
   if (F.screensaver && !reduced && !preview) {
     // How long to wait is set in the admin (Sections & look > Mac touches); kept between 10 seconds and an hour.
-    const IDLE = Math.max(10, Math.min(3600, Number(F.screensaverSeconds) || 60)) * 1000; let timer, box, raf;
-    const stop = () => { if (!box) return; cancelAnimationFrame(raf); box.remove(); box = null; arm(); };
+    const IDLE = Math.max(10, Math.min(3600, Number(F.screensaverSeconds) || 60)) * 1000; let timer, box, ticker;
+    const stop = () => { if (!box) return; clearInterval(ticker); const old = box; box = null; old.classList.add('out'); setTimeout(() => old.remove(), 320); arm(); };
     const start = (force) => {
       if (box || document.hidden || (!force && (overlayOpen() || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')))) return arm();
       box = el('div', 'ss'); box.setAttribute('aria-hidden', 'true');
-      const time = el('p', 'ss-time'), tick = () => { time.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }; tick();
-      const srcs = [...new Set($$('.util .app-ic img, .pop .app-ic img').map(i => i.src))], glyphs = $$('.bar [data-util] svg');
-      const things = [...srcs.map(s => { const i = el('img'); i.src = s; i.alt = ''; return i; }), ...glyphs.map(g => g.cloneNode(true))].slice(0, 7);
-      if (!things.length) things.push(el('b', '', (SITE.name || 'N')[0]));
-      const W = innerWidth, H = innerHeight, S = Math.max(72, Math.min(120, W / 7));
-      const bodies = things.map((n, i) => { const w = el('span', 'ss-i'); w.style.width = w.style.height = S + 'px'; w.append(n); box.append(w); const a = Math.random() * 6.28, v = 60 + Math.random() * 50; return { w, x: Math.random() * (W - S), y: Math.random() * (H - S), vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 0, vr: (Math.random() - .5) * 30 }; });
-      box.append(time, el('p', 'ss-hint', 'Move the mouse to wake')); document.body.append(box);
-      let prev = performance.now(), n = 0;
-      const loop = (t) => { const dt = Math.min(.05, (t - prev) / 1000); prev = t; const W2 = innerWidth, H2 = innerHeight;
-        bodies.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; if (b.x < 0 || b.x > W2 - S) { b.vx *= -1; b.x = Math.max(0, Math.min(W2 - S, b.x)); } if (b.y < 0 || b.y > H2 - S) { b.vy *= -1; b.y = Math.max(0, Math.min(H2 - S, b.y)); } b.w.style.transform = `translate(${b.x}px, ${b.y}px) rotate(${b.r}deg)`; });
-        if (++n % 120 === 0) tick(); raf = requestAnimationFrame(loop); };
-      raf = requestAnimationFrame(loop);
+      // Soft colour in the site's accent, moving slowly behind everything.
+      const glow = el('div', 'ss-glow'); glow.append(el('i'), el('i'), el('i'));
+      // The visitor's own date and time. The am/pm part is set small beside the digits.
+      const date = el('p', 'ss-date'), time = el('p', 'ss-time'), digits = el('span'), half = el('small'); time.append(digits, half);
+      const tick = () => { const now = new Date(), parts = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' }).formatToParts(now);
+        digits.textContent = parts.filter(x => x.type !== 'dayPeriod').map(x => x.value).join('').trim();
+        half.textContent = (parts.find(x => x.type === 'dayPeriod') || {}).value || '';
+        date.textContent = now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }); }; tick();
+      const who = el('p', 'ss-who'); who.append(el('b', '', SITE.name || ''), el('span', '', [X.title, X.location].filter(Boolean).join(' · ')));
+      const mid = el('div', 'ss-mid'); mid.append(date, time, who);
+      // The apps sit in a dock instead of flying about.
+      // One tile per app: its own icon where the repo has one, otherwise its menu bar glyph on an accent tile.
+      const things = $$('.bar [data-util]').map(btn => { const name = btn.title || (btn.dataset.pop || '').replace('pop-', '');
+        const pic = $('.util[data-repo="' + CSS.escape(name) + '"] .app-ic img') || $('img', btn), glyph = $('svg', btn);
+        if (pic) { const i = el('img'); i.src = pic.src; i.alt = ''; return i; }
+        if (glyph) { const t = el('span', 'ss-tile'); t.append(glyph.cloneNode(true)); return t; }
+        return el('b', 'ss-tile', name[0] || ''); }).slice(0, 7);
+      const foot = el('div', 'ss-foot');
+      if (things.length) { const dock = el('div', 'ss-dock'); things.forEach((n, i) => { const w = el('span', 'ss-i'); w.style.animationDelay = (i * -1.3) + 's'; w.append(n); dock.append(w); }); foot.append(dock); }
+      foot.append(el('p', 'ss-hint', matchMedia('(hover: none)').matches ? 'Tap to wake' : 'Move the mouse to wake'));
+      box.append(glow, mid, foot); document.body.append(box);
+      ticker = setInterval(tick, 1000);
     };
     function arm() { clearTimeout(timer); timer = setTimeout(start, IDLE); }
     let armedAt = 0;
     ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, () => { if (box) { if (Date.now() - armedAt > 600) stop(); return; } arm(); }, { passive: true, capture: true }));
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
     arm();
-    actions.push({ kind: 'Action', title: 'Start the screensaver', sub: 'It also starts by itself when nothing happens for a while', run: () => setTimeout(() => { armedAt = Date.now(); start(true); }, 250), key: 'idle sleep flying icons' });
+    actions.push({ kind: 'Action', title: 'Start the screensaver', sub: 'It also starts by itself when nothing happens for a while', run: () => setTimeout(() => { armedAt = Date.now(); start(true); }, 250), key: 'idle sleep lock screen clock' });
   }
 
   /* ───── guestbook: sticky notes, shown once approved in the admin ───── */

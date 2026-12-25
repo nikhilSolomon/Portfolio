@@ -10,6 +10,28 @@
   },
   "repos": [
     {
+      "name": "Portfolio",
+      "description": "",
+      "url": "https://github.com/nikhilSolomon/Portfolio",
+      "homepage": "",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "topics": [],
+      "pushed_at": "2026-12-25T13:02:23Z",
+      "created_at": "2024-12-19T05:50:50Z",
+      "kind": "repo",
+      "demo": "",
+      "icon": null,
+      "shots": [],
+      "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
+      "release": null
+    },
+    {
       "name": "RoutePlanner",
       "description": "Route planner web app: compare car, motorbike, transit, cycle and walking routes with live traffic, then check the destination's Street View, parking, photos and reviews. Installs on iPhone and Android.",
       "url": "https://github.com/nikhilSolomon/RoutePlanner",
@@ -42,28 +64,6 @@
       "title": "Route Planner",
       "cover": "https://raw.githubusercontent.com/nikhilSolomon/RoutePlanner/main/docs/screenshots/cover.png",
       "sample": "https://nikhilsolomon.com/routes/?demo",
-      "release": null
-    },
-    {
-      "name": "Portfolio",
-      "description": "",
-      "url": "https://github.com/nikhilSolomon/Portfolio",
-      "homepage": "",
-      "language": "JavaScript",
-      "stars": 0,
-      "forks": 0,
-      "topics": [],
-      "pushed_at": "2026-12-25T08:22:40Z",
-      "created_at": "2024-12-19T05:50:50Z",
-      "kind": "repo",
-      "demo": "",
-      "icon": null,
-      "shots": [],
-      "points": [],
-      "app": false,
-      "title": "",
-      "cover": "",
-      "sample": "",
       "release": null
     },
     {
@@ -332,9 +332,9 @@
   ],
   "activity": {
     "weeks": 26,
-    "total": 34,
+    "total": 35,
     "days": {
-      "2026-12-25": 7,
+      "2026-12-25": 8,
       "2026-12-24": 10,
       "2026-09-21": 2,
       "2026-10-28": 1,
@@ -345,6 +345,12 @@
       "2026-10-06": 1
     },
     "commits": [
+      {
+        "repo": "Portfolio",
+        "msg": "Show hosted web apps in Side projects, starting with Route Planner",
+        "date": "2026-12-25T13:02:21Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/de243a593b666613164d9b83bcf9f151cbfa3ae2"
+      },
       {
         "repo": "RoutePlanner",
         "msg": "Add a composed cover picture for the README and the portfolio card",
@@ -410,14 +416,8 @@
         "msg": "Add a résumé page and PDF, offline support, release downloads and alerts",
         "date": "2026-12-24T18:01:06Z",
         "url": "https://github.com/nikhilSolomon/Portfolio/commit/58c148bca750b5dab7e9a7ebd7c2eab6b7c66f9e"
-      },
-      {
-        "repo": "Portfolio",
-        "msg": "Add GitHub activity, tag filters, Spotlight search, FiveM playground and a hidden terminal",
-        "date": "2026-12-24T14:04:10Z",
-        "url": "https://github.com/nikhilSolomon/Portfolio/commit/cb0377669edde6b1ba0437a7581ba50329d6b2e8"
       }
     ]
   },
-  "synced_at": "2026-12-25T13:01:42.314Z"
+  "synced_at": "2026-12-25T13:11:21.188Z"
 }
