@@ -5,10 +5,36 @@
     "avatar": "https://avatars.githubusercontent.com/u/58876406?v=4",
     "url": "https://github.com/nikhilSolomon",
     "followers": 3,
-    "public_repos": 18,
+    "public_repos": 19,
     "since": "2019-12-14T08:52:19Z"
   },
   "repos": [
+    {
+      "name": "RoutePlanner",
+      "description": "Route planner web app: compare car, motorbike, transit, cycle and walking routes with live traffic, then check the destination's Street View, parking, photos and reviews. Installs on iPhone and Android.",
+      "url": "https://github.com/nikhilSolomon/RoutePlanner",
+      "homepage": "",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "topics": [
+        "google-maps",
+        "pwa",
+        "react",
+        "route-planner",
+        "street-view",
+        "typescript",
+        "vite"
+      ],
+      "pushed_at": "2026-12-25T07:35:24Z",
+      "created_at": "2026-12-25T07:35:14Z",
+      "kind": "repo",
+      "demo": "",
+      "icon": null,
+      "shots": [],
+      "points": [],
+      "release": null
+    },
     {
       "name": "Portfolio",
       "description": "",
@@ -18,7 +44,7 @@
       "stars": 0,
       "forks": 0,
       "topics": [],
-      "pushed_at": "2026-12-24T18:33:59Z",
+      "pushed_at": "2026-12-24T18:39:38Z",
       "created_at": "2024-12-19T05:50:50Z",
       "kind": "repo",
       "demo": "",
@@ -249,9 +275,10 @@
   ],
   "activity": {
     "weeks": 26,
-    "total": 26,
+    "total": 28,
     "days": {
-      "2026-12-24": 9,
+      "2026-12-25": 1,
+      "2026-12-24": 10,
       "2026-09-21": 2,
       "2026-10-28": 1,
       "2026-10-25": 4,
@@ -261,6 +288,18 @@
       "2026-10-06": 1
     },
     "commits": [
+      {
+        "repo": "RoutePlanner",
+        "msg": "Route Planner: compare ways to travel and check the destination first",
+        "date": "2026-12-25T07:35:12Z",
+        "url": "https://github.com/nikhilSolomon/RoutePlanner/commit/034400153412f16020bef97fb9a2b01e8250cbf3"
+      },
+      {
+        "repo": "Portfolio",
+        "msg": "Add a screensaver delay setting to the admin",
+        "date": "2026-12-24T18:39:36Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/e586ba77a5ae062c4f81c4bf4ccc42b6d61b82ee"
+      },
       {
         "repo": "Portfolio",
         "msg": "Fix quote styling inside guestbook sticky notes",
@@ -320,20 +359,8 @@
         "msg": "BrightBar: menu bar brightness control for external and built-in displays",
         "date": "2026-10-28T05:44:31Z",
         "url": "https://github.com/nikhilSolomon/BrightBar/commit/3082ca3d47404abb9672e12a8cc4b55cd3454def"
-      },
-      {
-        "repo": "Nudge",
-        "msg": "Store sync session in a 0600 file instead of the Keychain",
-        "date": "2026-10-25T16:58:19Z",
-        "url": "https://github.com/nikhilSolomon/Nudge/commit/fc8e91e6e98e14a285dc48893dfef30857675fa6"
-      },
-      {
-        "repo": "Nudge",
-        "msg": "Sync by server-side synced_at so old or offline edits are never skipped",
-        "date": "2026-10-25T16:54:51Z",
-        "url": "https://github.com/nikhilSolomon/Nudge/commit/2528b35710c8a4636a564bb124ab2d4e33e98b00"
       }
     ]
   },
-  "synced_at": "2026-12-24T18:38:40.347Z"
+  "synced_at": "2026-12-25T07:36:43.805Z"
 }
