@@ -34,7 +34,7 @@
         <div class="rows" id="repoRows">
           <% gh.repos.forEach(r => { %>
           <a class="row" href="<%= r.url %>" target="_blank" rel="noopener" data-repo="<%= r.name %>" data-lang="<%= r.language %>">
-            <span class="r-name"><%= r.name %><% if (r.kind === 'utility') { %><span class="pill">utility</span><% } else if (r.kind === 'game') { %><span class="pill">fivem</span><% } %></span>
+            <span class="r-name"><%= r.name %><% if (r.kind === 'utility') { %><span class="pill">utility</span><% } else if (r.kind === 'game') { %><span class="pill">fivem</span><% } %><% if (r.homepage) { %><span class="pill on" title="Has a live site: <%= r.homepage %>">live</span><% } %></span>
             <span class="r-desc"><%= r.description || '—' %></span>
             <span class="lang"><i style="background:<%= h.color(r.language) %>"></i><%= r.language || '—' %></span>
             <span class="r-star" data-stars>★ <%= r.stars %></span>

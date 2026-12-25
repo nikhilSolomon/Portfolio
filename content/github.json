@@ -13,7 +13,7 @@
       "name": "RoutePlanner",
       "description": "Route planner web app: compare car, motorbike, transit, cycle and walking routes with live traffic, then check the destination's Street View, parking, photos and reviews. Installs on iPhone and Android.",
       "url": "https://github.com/nikhilSolomon/RoutePlanner",
-      "homepage": "",
+      "homepage": "https://nikhilsolomon.github.io/RoutePlanner/",
       "language": "TypeScript",
       "stars": 0,
       "forks": 0,
@@ -26,7 +26,7 @@
         "typescript",
         "vite"
       ],
-      "pushed_at": "2026-12-25T07:35:24Z",
+      "pushed_at": "2026-12-25T07:47:00Z",
       "created_at": "2026-12-25T07:35:14Z",
       "kind": "repo",
       "demo": "",
@@ -44,7 +44,7 @@
       "stars": 0,
       "forks": 0,
       "topics": [],
-      "pushed_at": "2026-12-24T18:39:38Z",
+      "pushed_at": "2026-12-25T07:37:12Z",
       "created_at": "2024-12-19T05:50:50Z",
       "kind": "repo",
       "demo": "",
@@ -275,9 +275,9 @@
   ],
   "activity": {
     "weeks": 26,
-    "total": 28,
+    "total": 30,
     "days": {
-      "2026-12-25": 1,
+      "2026-12-25": 3,
       "2026-12-24": 10,
       "2026-09-21": 2,
       "2026-10-28": 1,
@@ -288,6 +288,18 @@
       "2026-10-06": 1
     },
     "commits": [
+      {
+        "repo": "RoutePlanner",
+        "msg": "Add the live app link and suggest the app's own folder for the key",
+        "date": "2026-12-25T07:46:58Z",
+        "url": "https://github.com/nikhilSolomon/RoutePlanner/commit/a1ec079eaa4236f38eb9ff746f7ce501280c7ed6"
+      },
+      {
+        "repo": "Portfolio",
+        "msg": "Add Route Planner to the GitHub snapshot",
+        "date": "2026-12-25T07:37:10Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/33f45f54c3de80ac26b48a1a6560389c02bf9d98"
+      },
       {
         "repo": "RoutePlanner",
         "msg": "Route Planner: compare ways to travel and check the destination first",
@@ -347,20 +359,8 @@
         "msg": "Add an instant preview to the admin",
         "date": "2026-12-24T12:08:08Z",
         "url": "https://github.com/nikhilSolomon/Portfolio/commit/e176cc6816c054e754c6c19806b4ce50e70402fc"
-      },
-      {
-        "repo": "Portfolio",
-        "msg": "Redesign the site and add an online admin backed by Supabase",
-        "date": "2026-12-24T11:43:12Z",
-        "url": "https://github.com/nikhilSolomon/Portfolio/commit/9f5c157e986f6342e8491713a6852c28ca388cc9"
-      },
-      {
-        "repo": "BrightBar",
-        "msg": "BrightBar: menu bar brightness control for external and built-in displays",
-        "date": "2026-10-28T05:44:31Z",
-        "url": "https://github.com/nikhilSolomon/BrightBar/commit/3082ca3d47404abb9672e12a8cc4b55cd3454def"
       }
     ]
   },
-  "synced_at": "2026-12-25T07:36:43.805Z"
+  "synced_at": "2026-12-25T07:48:00.981Z"
 }
