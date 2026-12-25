@@ -197,6 +197,15 @@ html.js .rv.in { opacity: 1; transform: none; }
 .util p { color: var(--ink-2); font-size: 15.5px; line-height: 1.5; flex: 1; }
 .util .cta { margin-top: 6px; }
 
+/* Web apps hosted on this site: one wide card each, under the menu bar utilities (reuses the .game card). */
+.webapps { display: grid; gap: 18px; margin-top: clamp(40px, 6vw, 72px); }
+.sub-head { display: grid; gap: 10px; margin-bottom: 6px; }
+.sub-head p { color: var(--ink-2); max-width: 54ch; font-size: 1.06rem; }
+.webapp .game-shots { display: block; }
+/* The cover is a composed picture on the same near-black as its frame, so it is shown whole rather than cropped. */
+.webapp .game-shots > img { height: 100%; object-fit: contain; object-position: center; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.webapp .game-shots:hover > img { transform: scale(1.02); }
+
 /* Game scripting */
 .game { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; }
 .game-shots { display: flex; flex-direction: column; background: #0B0B0D; min-width: 0; }

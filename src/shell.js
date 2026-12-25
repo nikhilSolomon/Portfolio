@@ -21,6 +21,7 @@ export function applyGithub(data, overrides = {}) {
   return {
     ...data, repos,
     utilities: repos.filter(r => r.kind === 'utility').sort((a, b) => b.featured - a.featured),
+    webapps: repos.filter(r => r.app && r.homepage && r.kind === 'repo').sort((a, b) => b.featured - a.featured),
     games: repos.filter(r => r.kind === 'game').sort((a, b) => b.featured - a.featured || (b.shots || []).length - (a.shots || []).length || b.stars - a.stars),
     languages: Object.entries(langs).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count })),
     stars: repos.reduce((n, r) => n + r.stars, 0),
@@ -36,7 +37,7 @@ export function buildShell({ site, projects, github, sb = null }) {
   const gh = applyGithub(github, site.repos || {});
   // Optional extras, each of which the admin can switch off.
   const features = { activity: true, spotlight: true, commitNote: true, playground: true, terminal: true, resume: true, downloads: true, offline: true, missionControl: true, notificationCentre: true, timeMachine: true, screensaver: true, screensaverSeconds: '60', timeAware: true, guestbook: true, sounds: true, ...(site.features || {}) };
-  const has = { work: projects.length > 0, about: true, utilities: gh.utilities.length > 0, games: gh.games.length > 0, repos: gh.repos.length > 0, guestbook: !!features.guestbook, contact: true };
+  const has = { work: projects.length > 0, about: true, utilities: gh.utilities.length > 0 || gh.webapps.length > 0, games: gh.games.length > 0, repos: gh.repos.length > 0, guestbook: !!features.guestbook, contact: true };
   const conf = (Array.isArray(site.sections) ? site.sections : []).filter(s => s && SECTIONS[s.id]);
   // A section added since the order was last saved goes in just before Contact.
   for (const id of Object.keys(SECTIONS)) if (!conf.some(s => s.id === id)) { const at = conf.findIndex(s => s.id === 'contact'); conf.splice(at < 0 ? conf.length : at, 0, { id, on: true }); }

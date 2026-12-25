@@ -26,13 +26,22 @@
         "typescript",
         "vite"
       ],
-      "pushed_at": "2026-12-25T08:22:14Z",
+      "pushed_at": "2026-12-25T13:00:27Z",
       "created_at": "2026-12-25T07:35:14Z",
       "kind": "repo",
       "demo": "",
       "icon": null,
       "shots": [],
-      "points": [],
+      "points": [
+        "Car, motorbike, transit, cycling and walking compared side by side, with live traffic",
+        "Street View, parking, photos and reviews of the destination before you leave",
+        "Runs on your own Google Maps key, kept in your browser: no server and no account",
+        "Installs on iPhone and Android like a normal app"
+      ],
+      "app": true,
+      "title": "Route Planner",
+      "cover": "https://raw.githubusercontent.com/nikhilSolomon/RoutePlanner/main/docs/screenshots/cover.png",
+      "sample": "https://nikhilsolomon.com/routes/?demo",
       "release": null
     },
     {
@@ -44,13 +53,17 @@
       "stars": 0,
       "forks": 0,
       "topics": [],
-      "pushed_at": "2026-12-25T07:48:27Z",
+      "pushed_at": "2026-12-25T08:22:40Z",
       "created_at": "2024-12-19T05:50:50Z",
       "kind": "repo",
       "demo": "",
       "icon": null,
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -75,6 +88,10 @@
       "icon": "https://raw.githubusercontent.com/nikhilSolomon/BrightBar/main/App/Icon/AppIcon.iconset/icon_128x128%402x.png",
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -93,6 +110,10 @@
       "icon": null,
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -122,6 +143,10 @@
         "Chauffeur driving, escort car and air support, with movement updated every 250 ms",
         "Framework bridge layer: ESX today, one folder to port to another framework"
       ],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -144,6 +169,10 @@
       "icon": "https://raw.githubusercontent.com/nikhilSolomon/MixBar/main/App/Icon/AppIcon.iconset/icon_128x128%402x.png",
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -162,6 +191,10 @@
       "icon": null,
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -180,6 +213,10 @@
       "icon": null,
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -198,6 +235,10 @@
       "icon": null,
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -216,6 +257,10 @@
       "icon": null,
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -234,6 +279,10 @@
       "icon": null,
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -252,6 +301,10 @@
       "icon": null,
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     },
     {
@@ -270,14 +323,18 @@
       "icon": null,
       "shots": [],
       "points": [],
+      "app": false,
+      "title": "",
+      "cover": "",
+      "sample": "",
       "release": null
     }
   ],
   "activity": {
     "weeks": 26,
-    "total": 32,
+    "total": 34,
     "days": {
-      "2026-12-25": 5,
+      "2026-12-25": 7,
       "2026-12-24": 10,
       "2026-09-21": 2,
       "2026-10-28": 1,
@@ -288,6 +345,18 @@
       "2026-10-06": 1
     },
     "commits": [
+      {
+        "repo": "RoutePlanner",
+        "msg": "Add a composed cover picture for the README and the portfolio card",
+        "date": "2026-12-25T13:00:23Z",
+        "url": "https://github.com/nikhilSolomon/RoutePlanner/commit/2a04cc7ecd4a9e843af3ed2425062f512aff3ecd"
+      },
+      {
+        "repo": "Portfolio",
+        "msg": "Serve Route Planner from this domain at /routes/",
+        "date": "2026-12-25T08:22:38Z",
+        "url": "https://github.com/nikhilSolomon/Portfolio/commit/5d7dc20d76bd9d4076890c412bb5e73c05c9302d"
+      },
       {
         "repo": "RoutePlanner",
         "msg": "Point the live app links at nikhilsolomon.com/routes",
@@ -347,20 +416,8 @@
         "msg": "Add GitHub activity, tag filters, Spotlight search, FiveM playground and a hidden terminal",
         "date": "2026-12-24T14:04:10Z",
         "url": "https://github.com/nikhilSolomon/Portfolio/commit/cb0377669edde6b1ba0437a7581ba50329d6b2e8"
-      },
-      {
-        "repo": "Portfolio",
-        "msg": "Add 404 suggestions, image sizes and trailing-slash project URLs",
-        "date": "2026-12-24T13:34:14Z",
-        "url": "https://github.com/nikhilSolomon/Portfolio/commit/d7a2ee698d6881472e16b3f455dbf6b4634fb5ca"
-      },
-      {
-        "repo": "Portfolio",
-        "msg": "Version asset URLs per build so deploys are not held back by caches",
-        "date": "2026-12-24T13:12:46Z",
-        "url": "https://github.com/nikhilSolomon/Portfolio/commit/48aa661a4774a910869d394ef35a3ef10e6addcb"
       }
     ]
   },
-  "synced_at": "2026-12-25T08:22:38.760Z"
+  "synced_at": "2026-12-25T13:01:42.314Z"
 }

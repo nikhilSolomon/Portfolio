@@ -1,4 +1,4 @@
-  <% if ((gh.utilities || []).length) { %>
+  <% const webapps = gh.webapps || []; if ((gh.utilities || []).length || webapps.length) { %>
   <section id="utilities">
     <div class="wrap">
       <header class="sec-head rv">
@@ -28,6 +28,35 @@
         </article>
         <% }) %>
       </div>
+      <% if (webapps.length) { %>
+      <div class="webapps">
+        <header class="sub-head rv">
+          <span class="mono">And in the browser</span>
+          <p>Web apps I host on this site. Each one opens right here and runs entirely in your browser.</p>
+        </header>
+        <% webapps.forEach(w => { const title = w.title || w.name; %>
+        <article class="game webapp rv" data-repo="<%= w.name %>">
+          <% if (w.cover) { %>
+          <a class="game-shots" href="<%= w.homepage %>" target="_blank" rel="noopener" data-cta="Open <%= title %> (picture)" aria-label="Open <%= title %>">
+            <img src="<%= w.cover %>" alt="<%= title %> screenshot" width="1440" height="900" loading="lazy">
+          </a>
+          <% } %>
+          <div class="game-body">
+            <span class="pill on">Web app · live</span>
+            <h3><%= title %></h3>
+            <p><%= w.description || 'A web app.' %></p>
+            <% if ((w.points || []).length) { %><ul class="points"><% w.points.forEach(pt => { %><li><%= pt %></li><% }) %></ul><% } %>
+            <div class="meta"><span class="lang"><i style="background:<%= h.color(w.language) %>"></i><%= w.language || 'Code' %></span><span data-stars>★ <%= w.stars %></span><span>updated <time data-ago datetime="<%= w.pushed_at %>"><%= h.month(w.pushed_at) %></time></span></div>
+            <div class="cta">
+              <a class="btn primary" href="<%= w.homepage %>" target="_blank" rel="noopener" data-cta="Open <%= title %>"><span>Open app ↗</span></a>
+              <% if (w.sample) { %><a class="btn" href="<%= w.sample %>" target="_blank" rel="noopener" data-cta="Try <%= title %> with sample data"><span>Try with sample data</span></a><% } %>
+              <a class="btn" href="<%= w.url %>" target="_blank" rel="noopener"><span>Source ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <% }) %>
+      </div>
+      <% } %>
     </div>
   </section>
   <% } %>

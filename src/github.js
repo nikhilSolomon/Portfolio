@@ -22,8 +22,17 @@ const EXTRA = {
     'In-game control panel (NUI) with squad orders, a drag-and-drop formation editor and seat assignment',
     'Chauffeur driving, escort car and air support, with movement updated every 250 ms',
     'Framework bridge layer: ESX today, one folder to port to another framework'
+  ] },
+  RoutePlanner: { title: 'Route Planner', sample: '?demo', points: [
+    'Car, motorbike, transit, cycling and walking compared side by side, with live traffic',
+    'Street View, parking, photos and reviews of the destination before you leave',
+    'Runs on your own Google Maps key, kept in your browser: no server and no account',
+    'Installs on iPhone and Android like a normal app'
   ] }
 };
+// A repo with a live address is shown as a web app in the side projects section when it carries one of these topics
+// (or sets `app: true` above). `title` is the name to show, `sample` a link (added to the address) that needs no setup.
+const WEBAPP_TOPICS = ['web-app', 'webapp', 'pwa'];
 // A repo is listed under game scripting when it is written in Lua or carries one of these topics.
 const GAME_TOPICS = ['fivem', 'esx', 'qbcore', 'gta5', 'gtav', 'redm'];
 
@@ -49,6 +58,8 @@ function findIcon(repo, paths) {
   return pick ? rawUrl(repo, pick) : null;
 }
 const findShots = (repo, paths) => paths.filter(p => /(^|\/)screenshots?\/[^/]+\.(png|jpe?g|webp)$/i.test(p)).sort().slice(0, 5).map(p => rawUrl(repo, p));
+// The one picture for a web app's card: the screenshot named as the overview if there is one, else the first.
+const findCover = (repo, paths) => { const all = paths.filter(p => /(^|\/)screenshots?\/[^/]+\.(png|jpe?g|webp)$/i.test(p)).sort(); const pick = all.find(p => /(overview|hero|cover|home)[^/]*$/i.test(p)) || all[0]; return pick ? rawUrl(repo, pick) : ''; };
 
 // Latest published release of a repo, with the downloadable Mac build if one is attached.
 // Returns null when the repo has no release and undefined when GitHub could not be asked (so the last known one is kept).
@@ -70,13 +81,15 @@ export async function syncGithub() {
     const extra = EXTRA[r.name] || {}, topics = r.topics || [];
     const utility = !!extra.utility || !!extra.demo || topics.some(t => UTILITY_TOPICS.includes(t));
     const game = !utility && (r.language === 'Lua' || topics.some(t => GAME_TOPICS.includes(t)));
-    const paths = utility || game ? await repoFiles(r) : [];
+    const app = !utility && !game && !!r.homepage && (!!extra.app || topics.some(t => WEBAPP_TOPICS.includes(t)));
+    const paths = utility || game || app ? await repoFiles(r) : [];
     const rel = utility ? await latestRelease(r) : null;
     repos.push({
       name: r.name, description: r.description || '', url: r.html_url, homepage: r.homepage || '', language: r.language || '',
       stars: r.stargazers_count, forks: r.forks_count, topics, pushed_at: r.pushed_at, created_at: r.created_at,
       kind: utility ? 'utility' : game ? 'game' : 'repo', demo: extra.demo || '', icon: utility ? findIcon(r, paths) : null,
       shots: game ? findShots(r, paths) : [], points: extra.points || [],
+      app, title: extra.title || '', cover: app ? findCover(r, paths) : '', sample: app && extra.sample ? r.homepage.replace(/[?#].*$/, '') + extra.sample : '',
       release: rel === undefined ? ((githubData().repos || []).find(x => x.name === r.name)?.release || null) : rel
     });
   }
