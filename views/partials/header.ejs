@@ -28,7 +28,7 @@
 
 <% utils.forEach(u => { %>
 <div class="pop" id="pop-<%= u.name %>" role="dialog" aria-label="<%= u.name %>" data-repo="<%= u.name %>" hidden>
-  <div class="pop-h"><span class="app-ic sm"><% if (u.icon) { %><img src="<%= u.icon %>" alt="" width="28" height="28" loading="lazy"><% } else { %><%- glyph[u.demo] || `<b>${u.name[0]}</b>` %><% } %></span><b><%= u.name %></b><span class="pill">web demo</span></div>
+  <div class="pop-h"><span class="app-ic sm"><% if (u.icon) { %><img src="<%= u.icon %>" alt="" width="28" height="28" loading="lazy"><% } else { %><%- glyph[u.demo] || `<b>${u.name[0]}</b>` %><% } %></span><b><%= u.name %></b><% if (u.demo) { %><span class="pill">web demo</span><% } %></div>
   <% if (u.demo === 'brightness') { %>
   <label class="sl"><span>This page</span><input type="range" id="bbB" min="30" max="100" value="100"><output>100</output></label>
   <label class="sl"><span>Contrast</span><input type="range" id="bbC" min="60" max="140" value="100"><output>100</output></label>
