@@ -43,11 +43,12 @@
 
   /* menu bar clock, in the site owner's timezone */
   const clock = $('#clock');
+  let clockFixed = '', clockTick = () => {};   // the SimBar demo pins the time, the way a status bar override does
   if (clock) {
     const fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: SITE.timezone || 'UTC' });
-    const tick = () => { const p = Object.fromEntries(fmt.formatToParts(new Date()).map(x => [x.type, x.value])); const time = `${p.hour}:${p.minute} ${(p.dayPeriod || '').toUpperCase()}`;
+    const tick = () => { const p = Object.fromEntries(fmt.formatToParts(new Date()).map(x => [x.type, x.value])); const time = clockFixed || `${p.hour}:${p.minute} ${(p.dayPeriod || '').toUpperCase()}`;
       clock.textContent = innerWidth < 560 ? time : `${p.weekday} ${p.day} ${p.month}  ${time}`; };
-    tick(); setInterval(tick, 15000); addEventListener('resize', tick);
+    tick(); setInterval(tick, 15000); addEventListener('resize', tick); clockTick = tick;
   }
 
   /* relative dates */
@@ -138,6 +139,25 @@
       pop.classList.add('playing'); state.textContent = 'Now playing · 100 bpm'; barBtn(pop.id)?.classList.add('busy');
     });
     sliders.forEach(el => el.addEventListener('input', () => { if (ac) setLevels(); }));
+  }
+
+  /* SimBar: this page stands in for the simulator — shake it, pin its clock to 9:41, flip its appearance, read the log */
+  const sbShake = $('#sbShake'), sb941 = $('#sb941'), sbLog = $('#sbLog');
+  if (sbShake && sb941 && sbLog) {
+    const pop = sbShake.closest('.pop'), page = $('#desk');
+    const stamp = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const log = (text) => { if (!sbLog.dataset.used) { sbLog.dataset.used = '1'; sbLog.textContent = ''; }
+      const row = document.createElement('div'); row.textContent = `${stamp.format(new Date())}  ${text}`; sbLog.append(row);
+      while (sbLog.children.length > 4) sbLog.firstChild.remove(); };
+    sbShake.addEventListener('click', () => {
+      if (page && !reduced) { page.classList.remove('sb-shake'); void page.offsetWidth; page.classList.add('sb-shake'); }
+      log(reduced ? 'shake sent (motion is reduced, so nothing moves)' : 'shake sent'); });
+    page?.addEventListener('animationend', e => { if (e.target === page) page.classList.remove('sb-shake'); });
+    sb941.addEventListener('click', () => {
+      const on = sb941.getAttribute('aria-pressed') !== 'true'; sb941.setAttribute('aria-pressed', on);
+      clockFixed = on ? '9:41 AM' : ''; clockTick(); barBtn(pop.id)?.classList.toggle('changed', on);
+      log(on ? 'status bar override: time 9:41' : 'status bar override cleared'); });
+    pop.addEventListener('click', e => { const b = e.target.closest('[data-set-theme]'); if (b) log(`appearance: ${b.dataset.setTheme}`); });
   }
 
   /* Nudge: a reminder that takes over the whole screen */

@@ -133,6 +133,15 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bo
 .playing .eq i { animation: eq .6s ease-in-out infinite alternate; }
 .playing .eq i:nth-child(2) { animation-delay: -.2s; } .playing .eq i:nth-child(3) { animation-delay: -.45s; } .playing .eq i:nth-child(4) { animation-delay: -.1s; }
 @keyframes eq { to { height: 18px; } }
+/* SimBar demo: action buttons and a four-line console */
+.sbx { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.sbx .btn { width: 100%; padding: 0 10px; }
+.sbx .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.sbx-log { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: var(--line); font: 400 11.5px/1.6 var(--mono); color: var(--ink-2); height: calc(6.4em + 18px); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.sbx-log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sbx-log div:last-child { color: var(--ink); }
+#desk.sb-shake { animation: sbShake .55s cubic-bezier(.36, .07, .19, .97); }
+@keyframes sbShake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-10px); } 40%, 60% { transform: translateX(10px); } }
 .fld { display: block; margin-bottom: 10px; }
 .fld span { display: block; font-size: 11.5px; color: var(--ink-2); margin-bottom: 5px; }
 .fld input { width: 100%; height: 36px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--raise); font-size: 14px; }

@@ -16,6 +16,7 @@ const UTILITY_TOPICS = ['mac-utilities', 'menu-bar', 'utility'];
 const EXTRA = {
   BrightBar: { demo: 'brightness' },
   MixBar: { demo: 'mixer' },
+  SimBar: { demo: 'simulator' },
   Nudge: { demo: 'nudge', utility: true },
   nk_bodyguard: { points: [
     'Hireable NPC guards on contracts that persist in MySQL across relogs and server restarts',

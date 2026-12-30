@@ -3,7 +3,8 @@
   const glyph = {
     brightness: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>',
     mixer: '<svg viewBox="0 0 24 24"><path d="M6 3v6M6 14v7M12 3v10M12 18v3M18 3v3M18 11v10"/><circle cx="6" cy="11.5" r="2.2"/><circle cx="12" cy="15.5" r="2.2"/><circle cx="18" cy="8.5" r="2.2"/></svg>',
-    nudge: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.1 2.1 0 0 0 4 0"/></svg>'
+    nudge: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.1 2.1 0 0 0 4 0"/></svg>',
+    simulator: '<svg viewBox="0 0 24 24"><rect x="8" y="3.5" width="8" height="17" rx="2.3"/><path d="M11 17.6h2M4.6 9v6M19.4 9v6"/></svg>'
   };
   const repoMeta = (r) => `<span class="lang"><i style="background:${gh.colors[r.language] || '#999'}"></i>${r.language || 'Code'}</span><span data-stars>★ ${r.stars}</span><time data-ago datetime="${r.pushed_at}">${r.pushed_at.slice(0, 10)}</time>`;
 %>
@@ -44,6 +45,14 @@
   <label class="fld"><span>Remind me to</span><input type="text" id="ndText" value="email Nikhil" maxlength="60"></label>
   <button class="btn primary full" id="ndGo"><span>Nudge me in 5 seconds</span></button>
   <p class="pop-note">Nudge reminders don't sit in a corner. They take over the screen. Keep scrolling and see.</p>
+  <% } else if (u.demo === 'simulator') { %>
+  <div class="sbx">
+    <button class="btn" id="sbShake"><span>Shake</span></button>
+    <button class="btn" id="sb941" aria-pressed="false"><span>9:41 status bar</span></button>
+  </div>
+  <div class="seg"><button data-set-theme="light">Light</button><button data-set-theme="dark">Dark</button></div>
+  <div class="sbx-log" id="sbLog" role="log" aria-label="Console"><div>console: waiting for an action</div></div>
+  <p class="pop-note">The real app sends these to the iOS Simulator and streams its logs. Here this page is the device.</p>
   <% } else { %>
   <p class="pop-desc"><%= u.description %></p>
   <% } %>
