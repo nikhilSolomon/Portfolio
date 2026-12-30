@@ -13,10 +13,16 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'c
 // A repo shows up as a menu bar utility when it carries one of these topics on GitHub...
 const UTILITY_TOPICS = ['mac-utilities', 'menu-bar', 'utility'];
 // ...or is listed here. `demo` picks the interactive popover it gets in the site's menu bar.
+// A utility whose repo has a cover screenshot (see findCover) gets a wide card with that picture and its `points`.
 const EXTRA = {
   BrightBar: { demo: 'brightness' },
   MixBar: { demo: 'mixer' },
-  SimBar: { demo: 'simulator' },
+  SimBar: { demo: 'simulator', points: [
+    'Shake, Face ID, rotate, screenshots, recording and status bar overrides, one click from the menu bar',
+    'Per-app tools: data folder, privacy permissions, deep links and push notifications',
+    'Live log console with process, level and predicate filters',
+    "Runs one build on several simulators and attaches Xcode's debugger to each"
+  ] },
   Nudge: { demo: 'nudge', utility: true },
   nk_bodyguard: { points: [
     'Hireable NPC guards on contracts that persist in MySQL across relogs and server restarts',
@@ -90,7 +96,7 @@ export async function syncGithub() {
       stars: r.stargazers_count, forks: r.forks_count, topics, pushed_at: r.pushed_at, created_at: r.created_at,
       kind: utility ? 'utility' : game ? 'game' : 'repo', demo: extra.demo || '', icon: utility ? findIcon(r, paths) : null,
       shots: game ? findShots(r, paths) : [], points: extra.points || [],
-      app, title: extra.title || '', cover: app ? findCover(r, paths) : '', sample: app && extra.sample ? r.homepage.replace(/[?#].*$/, '') + extra.sample : '',
+      app, title: extra.title || '', cover: app || utility ? findCover(r, paths) : '', sample: app && extra.sample ? r.homepage.replace(/[?#].*$/, '') + extra.sample : '',
       release: rel === undefined ? ((githubData().repos || []).find(x => x.name === r.name)?.release || null) : rel
     });
   }
