@@ -15,7 +15,7 @@
             <img src="<%= u.cover %>" alt="<%= u.name %> screenshot" width="2000" height="1250" loading="lazy">
           </a>
           <div class="game-body">
-            <span class="util-id"><span class="app-ic sm"><% if (u.icon) { %><img src="<%= u.icon %>" alt="<%= u.name %> app icon" width="56" height="56" loading="lazy"><% } else { %><b><%= u.name[0] %></b><% } %></span><span class="pill">Menu bar app</span></span>
+            <span class="util-id"><span class="app-ic sm"><% if (u.icon) { %><img src="<%= u.icon %>" alt="<%= u.name %> app icon" width="56" height="56" loading="lazy"><% } else { %><b><%= u.name[0] %></b><% } %></span><% if (u.category) { %><span class="pill cat"><%= u.category %></span><% } %><span class="pill"><%= u.form || 'Menu bar app' %></span></span>
             <h3><%= u.name %></h3>
             <p><%= u.description || 'A small macOS utility.' %></p>
             <% if ((u.points || []).length) { %><ul class="points"><% u.points.forEach(pt => { %><li><%= pt %></li><% }) %></ul><% } %>
@@ -37,6 +37,7 @@
             <span class="app-ic"><% if (u.icon) { %><img src="<%= u.icon %>" alt="<%= u.name %> app icon" width="128" height="128" loading="lazy"><% } else { %><b><%= u.name[0] %></b><% } %></span>
           </div>
           <div class="util-body">
+            <span class="util-id"><% if (u.category) { %><span class="pill cat"><%= u.category %></span><% } %><span class="pill"><%= u.form || 'Menu bar app' %></span></span>
             <h3><%= u.name %></h3>
             <p><%= u.description || 'A small macOS utility.' %></p>
             <div class="meta"><span class="lang"><i style="background:<%= h.color(u.language) %>"></i><%= u.language || 'Code' %></span><span data-stars>★ <%= u.stars %></span><span>updated <time data-ago datetime="<%= u.pushed_at %>"><%= h.month(u.pushed_at) %></time></span></div>

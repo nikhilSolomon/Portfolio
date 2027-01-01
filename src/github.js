@@ -15,16 +15,32 @@ const UTILITY_TOPICS = ['mac-utilities', 'menu-bar', 'utility'];
 // ...or is listed here. `demo` picks the interactive popover it gets in the site's menu bar.
 // `fit` shows a script's screenshots whole instead of cropping them to the card.
 // A utility whose repo has a cover screenshot (see findCover) gets a wide card with that picture and its `points`.
+// `category` says what the app is for and is shown on its card; `form` replaces the default "Menu bar app" label.
 const EXTRA = {
-  BrightBar: { demo: 'brightness' },
-  MixBar: { demo: 'mixer' },
-  SimBar: { demo: 'simulator', points: [
+  BrightBar: { demo: 'brightness', category: 'Display', points: [
+    'Brightness and contrast sliders for every external monitor, plus the built-in display',
+    'One master slider that moves all the displays together',
+    "Changes the monitor's own backlight over DDC/CI, not a dimming overlay, so the setting survives sleep and restarts",
+    'Opens from the menu bar, or with ⌃⌥B from anywhere'
+  ] },
+  MixBar: { demo: 'mixer', category: 'Audio', points: [
+    'A volume slider and a mute button for every app that is using audio',
+    'Output switcher with master volume for speakers, headphones, HDMI and USB devices',
+    'Previous, play/pause and next for the active player, with the current track from Music or Spotify',
+    'Opens from the menu bar, or with ⌃⌥M from anywhere'
+  ] },
+  SimBar: { demo: 'simulator', category: 'Developer tools', points: [
     'Shake, Face ID, rotate, screenshots, recording and status bar overrides, one click from the menu bar',
     'Per-app tools: data folder, privacy permissions, deep links and push notifications',
     'Live log console with process, level and predicate filters',
     "Runs one build on several simulators and attaches Xcode's debugger to each"
   ] },
-  Nudge: { demo: 'nudge', utility: true },
+  Nudge: { demo: 'nudge', utility: true, category: 'Productivity', form: 'Mac and Android app', points: [
+    'When a reminder is due it covers the screen with the task, its notes and a chime until you answer it',
+    'Done, snooze or dismiss from the keyboard; repeating tasks roll forward to their next date',
+    'Quick Add from any app with ⌥⌘N, and a menu bar item that shows how many tasks are pending',
+    'A native Android app syncs with the Mac one through a free Supabase project'
+  ] },
   nk_bodyguard: { points: [
     'Hireable NPC guards on contracts that persist in MySQL across relogs and server restarts',
     'In-game control panel (NUI) with squad orders, a drag-and-drop formation editor and seat assignment',
@@ -111,7 +127,7 @@ export async function syncGithub() {
       name: r.name, description: r.description || '', url: r.html_url, homepage: r.homepage || '', language: r.language || '',
       stars: r.stargazers_count, forks: r.forks_count, topics, pushed_at: r.pushed_at, created_at: r.created_at,
       kind: utility ? 'utility' : game ? 'game' : 'repo', demo: extra.demo || '', icon: utility || platform ? findIcon(r, paths) : null,
-      shots: game ? findShots(r, paths) : [], fit: !!extra.fit, points: extra.points || [],
+      shots: game ? findShots(r, paths) : [], fit: !!extra.fit, points: extra.points || [], category: extra.category || '', form: extra.form || '',
       app, platform, title: extra.title || '', cover: app || utility || platform ? findCover(r, paths) : '', sample: app && extra.sample ? r.homepage.replace(/[?#].*$/, '') + extra.sample : '',
       release: rel === undefined ? ((githubData().repos || []).find(x => x.name === r.name)?.release || null) : rel
     });

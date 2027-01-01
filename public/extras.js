@@ -38,7 +38,7 @@
     ...((X.nav || []).some(n => n.id === 'games') ? [{ kind: 'Page', title: 'FiveM scripts', sub: 'Things I make for GTA, for fun', run: () => go('/fivem/'), key: 'fivem gta lua games hobby' }] : []),
     ...(F.resume ? [{ kind: 'Page', title: 'Résumé', sub: 'Experience, work and skills on one page, with a PDF', run: () => go('/resume/'), key: 'resume cv pdf download' }] : []),
     ...(X.projects || []).map(p => ({ kind: 'Case study', title: p.t, sub: p.s, run: () => go(p.h), key: p.h.split('/')[2] + ' ' + (p.g || []).join(' ') })),
-    ...(X.apps || []).map(a => ({ kind: 'App demo', title: a.n, sub: a.d || 'Open the working demo', run: () => openApp(a.n), key: 'app utility demo' })),
+    ...(X.apps || []).map(a => ({ kind: 'App demo', title: a.n, sub: a.d || 'Open the working demo', run: () => openApp(a.n), key: 'app utility demo ' + (a.c || '') })),
     ...(X.repos || []).filter(r => r.k !== 'utility').map(r => ({ kind: r.k === 'game' ? 'FiveM script' : 'Repo', title: r.n, sub: r.d || 'On GitHub', run: () => go(r.u), key: (r.l || '') + ' github' })),
     { kind: 'Action', title: 'Switch to dark mode', sub: 'Appearance', run: () => setLook('theme', 'dark'), key: 'theme night' },
     { kind: 'Action', title: 'Switch to light mode', sub: 'Appearance', run: () => setLook('theme', 'light'), key: 'theme day' },
