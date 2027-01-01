@@ -179,7 +179,7 @@
   $('#tkDone')?.addEventListener('click', () => { endNudge(); if (/nikhil|email|mail|hire/i.test(ndWhat)) $('#contact')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
 
   /* screenshot switcher for the featured game script */
-  $('.thumbs')?.addEventListener('click', e => { const b = e.target.closest('button[data-shot]'); if (!b) return; $('#gameShot').src = b.dataset.shot; $$('.thumbs button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  $$('.thumbs').forEach(t => t.addEventListener('click', e => { const b = e.target.closest('button[data-shot]'); if (!b) return; $('img', t.parentElement).src = b.dataset.shot; $$('button', t).forEach(x => x.setAttribute('aria-pressed', x === b)); }));
 
   /* repo filters */
   const rows = $('#repoRows'), count = $('#repoCount'); let lang = '';

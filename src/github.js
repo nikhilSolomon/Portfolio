@@ -13,6 +13,7 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'c
 // A repo shows up as a menu bar utility when it carries one of these topics on GitHub...
 const UTILITY_TOPICS = ['mac-utilities', 'menu-bar', 'utility'];
 // ...or is listed here. `demo` picks the interactive popover it gets in the site's menu bar.
+// `fit` shows a script's screenshots whole instead of cropping them to the card.
 // A utility whose repo has a cover screenshot (see findCover) gets a wide card with that picture and its `points`.
 const EXTRA = {
   BrightBar: { demo: 'brightness' },
@@ -29,6 +30,12 @@ const EXTRA = {
     'In-game control panel (NUI) with squad orders, a drag-and-drop formation editor and seat assignment',
     'Chauffeur driving, escort car and air support, with movement updated every 250 ms',
     'Framework bridge layer: ESX today, one folder to port to another framework'
+  ] },
+  nk_auction: { fit: true, points: [
+    'Live bidding near the stage, with auto-bid, reserve prices, mystery lots and a clock that late bids extend',
+    'Prices, money and distance are checked on the server; held bids are stored in MySQL and refunded after a crash',
+    'A stage at the Vinewood Bowl with a live 12 m screen, an auctioneer and the item on display',
+    'On-screen or phone messages, and lot creation for chosen groups, all set in one config file'
   ] },
   RoutePlanner: { title: 'Route Planner', sample: '?demo', points: [
     'Car, motorbike, transit, cycling and walking compared side by side, with live traffic',
@@ -95,7 +102,7 @@ export async function syncGithub() {
       name: r.name, description: r.description || '', url: r.html_url, homepage: r.homepage || '', language: r.language || '',
       stars: r.stargazers_count, forks: r.forks_count, topics, pushed_at: r.pushed_at, created_at: r.created_at,
       kind: utility ? 'utility' : game ? 'game' : 'repo', demo: extra.demo || '', icon: utility ? findIcon(r, paths) : null,
-      shots: game ? findShots(r, paths) : [], points: extra.points || [],
+      shots: game ? findShots(r, paths) : [], fit: !!extra.fit, points: extra.points || [],
       app, title: extra.title || '', cover: app || utility ? findCover(r, paths) : '', sample: app && extra.sample ? r.homepage.replace(/[?#].*$/, '') + extra.sample : '',
       release: rel === undefined ? ((githubData().repos || []).find(x => x.name === r.name)?.release || null) : rel
     });

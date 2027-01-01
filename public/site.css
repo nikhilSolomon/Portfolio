@@ -406,7 +406,9 @@ blockquote { font: italic 400 clamp(1.4rem, 2.3vw, 1.9rem)/1.25 var(--serif); pa
   html.js .rv { opacity: 1; transform: none; }
 }
 
-#gameShot { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
+.game:not(.webapp) > .game-shots > img { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
+.game > .game-shots.fit > img { object-fit: contain; object-position: center; }   /* wide panel pictures: show them whole */
+.game:not(.webapp) ~ .game:not(.webapp) { margin-top: 22px; }
 
 /* 404 suggestions */
 .nf .suggest { width: 100%; margin-top: 44px; }

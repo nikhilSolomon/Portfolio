@@ -1,4 +1,6 @@
-  <% const games = gh.games || []; if (games.length) { const g = games[0], rest = games.slice(1); %>
+  <% const games = gh.games || []; if (games.length) { 
+    // The first script, and any other with screenshots and points, gets a full card; the rest are small links.
+    const full = games.filter((g, i) => !i || ((g.shots || []).length && (g.points || []).length)), rest = games.filter(g => !full.includes(g)); %>
   <section id="games">
     <div class="wrap">
       <header class="sec-head rv">
@@ -6,15 +8,16 @@
         <h2>FiveM servers, scripted in <em>Lua.</em></h2>
         <p>I also write gameplay scripts for FiveM, the multiplayer framework for GTA V: client and server Lua, ESX integration, MySQL persistence, and in-game panels built with HTML, CSS and JavaScript.</p>
       </header>
+      <% full.forEach((g, i) => { %>
       <article class="game rv" data-repo="<%= g.name %>">
         <% if ((g.shots || []).length) { %>
-        <div class="game-shots">
-          <img id="gameShot" src="<%= g.shots[0] %>" alt="<%= g.name %> in-game screenshot" width="1280" height="720" loading="lazy">
-          <% if (g.shots.length > 1) { %><div class="thumbs" role="group" aria-label="Screenshots"><% g.shots.forEach((sh, i) => { %><button data-shot="<%= sh %>" aria-pressed="<%= i === 0 %>" aria-label="Screenshot <%= i + 1 %>"><img src="<%= sh %>" alt="" width="110" height="69" loading="lazy"></button><% }) %></div><% } %>
+        <div class="game-shots<%= g.fit ? ' fit' : '' %>">
+          <img src="<%= g.shots[0] %>" alt="<%= g.name %> screenshot" width="1280" height="720" loading="lazy">
+          <% if (g.shots.length > 1) { %><div class="thumbs" role="group" aria-label="Screenshots"><% g.shots.forEach((sh, n) => { %><button data-shot="<%= sh %>" aria-pressed="<%= n === 0 %>" aria-label="Screenshot <%= n + 1 %>"><img src="<%= sh %>" alt="" width="110" height="69" loading="lazy"></button><% }) %></div><% } %>
         </div>
         <% } %>
         <div class="game-body">
-          <span class="pill">Featured script</span>
+          <span class="pill"><%= i ? 'FiveM script' : 'Featured script' %></span>
           <h3><%= g.name %></h3>
           <p><%= g.description || 'FiveM server script.' %></p>
           <% if ((g.points || []).length) { %><ul class="points"><% g.points.forEach(pt => { %><li><%= pt %></li><% }) %></ul><% } %>
@@ -38,6 +41,7 @@
         </div>
       </div>
       <% } %>
+      <% }) %>
       <% if (rest.length) { %>
       <div class="minis rv"><% rest.forEach(m => { %>
         <a class="mini" href="<%= m.url %>" target="_blank" rel="noopener" data-repo="<%= m.name %>"><b><%= m.name %></b><span><%= m.description || 'FiveM server script.' %></span><span class="meta"><span class="lang"><i style="background:<%= h.color(m.language) %>"></i><%= m.language || 'Code' %></span><span data-stars>★ <%= m.stars %></span><time data-ago datetime="<%= m.pushed_at %>"><%= h.month(m.pushed_at) %></time></span></a>
