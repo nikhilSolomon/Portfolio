@@ -222,6 +222,7 @@ html.js .rv.in { opacity: 1; transform: none; }
 /* Game scripting */
 .game { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; }
 .game-shots { display: flex; flex-direction: column; background: #0B0B0D; min-width: 0; }
+.webapp[data-repo="MonitorControl"] .game-shots { background: #0E342E; }   /* the same green as its cover picture */
 .game-shots > img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; flex: 1; }
 .thumbs { display: flex; gap: 6px; padding: 8px; overflow-x: auto; scrollbar-width: none; }
 .thumbs button { flex: 1 0 64px; max-width: 110px; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; opacity: .5; transition: opacity .2s; }

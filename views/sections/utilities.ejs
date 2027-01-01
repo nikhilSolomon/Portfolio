@@ -1,4 +1,4 @@
-  <% const webapps = gh.webapps || []; if ((gh.utilities || []).length || webapps.length) { %>
+  <% const webapps = gh.webapps || [], desktop = gh.desktop || []; if ((gh.utilities || []).length || webapps.length || desktop.length) { %>
   <section id="utilities">
     <div class="wrap">
       <header class="sec-head rv">
@@ -52,6 +52,34 @@
         </article>
         <% }) %>
       </div>
+      <% if (desktop.length) { %>
+      <div class="webapps">
+        <header class="sub-head rv">
+          <span class="mono">And on the PC</span>
+          <p>Windows tools, made the same way: for a problem I ran into myself.</p>
+        </header>
+        <% desktop.forEach(d => { const title = d.title || d.name; %>
+        <article class="game webapp util-wide rv" data-repo="<%= d.name %>">
+          <% if (d.cover) { %>
+          <a class="game-shots" href="<%= d.cover %>" target="_blank" rel="noopener" aria-label="<%= title %> screenshot, full size">
+            <img src="<%= d.cover %>" alt="<%= title %> screenshot" width="2000" height="1250" loading="lazy">
+          </a>
+          <% } %>
+          <div class="game-body">
+            <span class="util-id"><% if (d.icon) { %><span class="app-ic sm"><img src="<%= d.icon %>" alt="<%= title %> app icon" width="56" height="56" loading="lazy"></span><% } %><span class="pill"><%= d.platform %> app</span></span>
+            <h3><%= title %></h3>
+            <p><%= d.description || 'A desktop tool.' %></p>
+            <% if ((d.points || []).length) { %><ul class="points"><% d.points.forEach(pt => { %><li><%= pt %></li><% }) %></ul><% } %>
+            <div class="meta"><span class="lang"><i style="background:<%= h.color(d.language) %>"></i><%= d.language || 'Code' %></span><span data-stars>★ <%= d.stars %></span><span>updated <time data-ago datetime="<%= d.pushed_at %>"><%= h.month(d.pushed_at) %></time></span></div>
+            <div class="cta">
+              <% if (features.downloads && d.release) { %><a class="btn primary" href="<%= d.release.url %>" <%- d.release.file ? '' : 'target="_blank" ' %>rel="noopener" data-cta="Download <%= title %>"><span>Download for <%= d.platform %> ↓</span></a><% } %>
+              <a class="btn" href="<%= d.url %>" target="_blank" rel="noopener"><span>Source ↗</span></a>
+            </div>
+          </div>
+        </article>
+        <% }) %>
+      </div>
+      <% } %>
       <% if (webapps.length) { %>
       <div class="webapps">
         <header class="sub-head rv">

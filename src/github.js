@@ -37,6 +37,14 @@ const EXTRA = {
     'A stage at the Vinewood Bowl with a live 12 m screen, an auctioneer and the item on display',
     'On-screen or phone messages, and lot creation for chosen groups, all set in one config file'
   ] },
+  // `platform` puts a desktop program in its own group of the side projects section, with its cover screenshot and download.
+  MonitorControl: { title: 'Monitor Control', platform: 'Windows', points: [
+    'Live view of every screen, with brightness, input, resolution and layout controls',
+    'Display changes undo themselves after 15 seconds unless you keep them',
+    'Per-app volume mixer, output switching and media keys',
+    'Processor, graphics, memory and network charts',
+    'One-click installer, with a server written in dependency-free Python'
+  ] },
   RoutePlanner: { title: 'Route Planner', sample: '?demo', points: [
     'Car, motorbike, transit, cycling and walking compared side by side, with live traffic',
     'Street View, parking, photos and reviews of the destination before you leave',
@@ -96,14 +104,15 @@ export async function syncGithub() {
     const utility = !!extra.utility || !!extra.demo || topics.some(t => UTILITY_TOPICS.includes(t));
     const game = !utility && (r.language === 'Lua' || topics.some(t => GAME_TOPICS.includes(t)));
     const app = !utility && !game && !!r.homepage && (!!extra.app || topics.some(t => WEBAPP_TOPICS.includes(t)));
-    const paths = utility || game || app ? await repoFiles(r) : [];
-    const rel = utility ? await latestRelease(r) : null;
+    const platform = !utility && !game && !app && extra.platform || '';
+    const paths = utility || game || app || platform ? await repoFiles(r) : [];
+    const rel = utility || platform ? await latestRelease(r) : null;
     repos.push({
       name: r.name, description: r.description || '', url: r.html_url, homepage: r.homepage || '', language: r.language || '',
       stars: r.stargazers_count, forks: r.forks_count, topics, pushed_at: r.pushed_at, created_at: r.created_at,
-      kind: utility ? 'utility' : game ? 'game' : 'repo', demo: extra.demo || '', icon: utility ? findIcon(r, paths) : null,
+      kind: utility ? 'utility' : game ? 'game' : 'repo', demo: extra.demo || '', icon: utility || platform ? findIcon(r, paths) : null,
       shots: game ? findShots(r, paths) : [], fit: !!extra.fit, points: extra.points || [],
-      app, title: extra.title || '', cover: app || utility ? findCover(r, paths) : '', sample: app && extra.sample ? r.homepage.replace(/[?#].*$/, '') + extra.sample : '',
+      app, platform, title: extra.title || '', cover: app || utility || platform ? findCover(r, paths) : '', sample: app && extra.sample ? r.homepage.replace(/[?#].*$/, '') + extra.sample : '',
       release: rel === undefined ? ((githubData().repos || []).find(x => x.name === r.name)?.release || null) : rel
     });
   }
