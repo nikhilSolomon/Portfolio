@@ -37,7 +37,7 @@ The first visit to `/admin` asks you to set a password. The database and uploads
 
 ## Public URLs
 
-- `/` home, `/work/<slug>` project page (server-rendered, shareable, SEO meta + OG image)
+- `/` home, `/fivem/` the FiveM hobby scripts (kept off the résumé), `/work/<slug>` project page (server-rendered, shareable, SEO meta + OG image)
 - `/og/<slug>.png` social preview image, `/sitemap.xml`, `/robots.txt`, `/healthz`
 - Unknown URLs render the branded 404 page and are logged
 

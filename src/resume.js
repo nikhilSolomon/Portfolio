@@ -6,7 +6,7 @@ const EDU = /b\.?\s?tech|m\.?\s?tech|b\.?sc|m\.?sc|bachelor|master|university|co
 
 export function resumeModel({ site, projects, gh }, siteUrl) {
   const timeline = site.timeline || [];
-  const games = (gh.games || []).slice(0, 2), apps = gh.utilities || [];
+  const apps = gh.utilities || [];   // the FiveM scripts are a hobby and stay off the résumé (they have /fivem/)
   return {
     name: site.name, title: site.title, location: site.location, email: site.email || '',
     file: `${String(site.name).trim().replace(/\s+/g, '-')}-Resume.pdf`,
@@ -17,7 +17,7 @@ export function resumeModel({ site, projects, gh }, siteUrl) {
     focus: site.what_i_do || [],
     projects: projects.slice(0, 6).map(p => ({ title: p.title, kicker: p.kicker || '', year: p.year || '', summary: p.summary || '', tags: p.tags || [], url: `${siteUrl}/work/${p.slug}/`, path: `/work/${p.slug}/` })),
     skills: site.skill_groups || [],
-    side: [...apps.map(r => ({ name: r.name, kind: 'macOS app', text: r.description, url: r.url })), ...games.map(r => ({ name: r.name, kind: 'FiveM script', text: r.description, url: r.url }))].filter(x => x.text)
+    side: apps.map(r => ({ name: r.name, kind: 'macOS app', text: r.description, url: r.url })).filter(x => x.text)
   };
 }
 

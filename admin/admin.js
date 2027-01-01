@@ -145,7 +145,7 @@ function layoutTab() {
       field(site, ['features.activity', 'GitHub activity: commit heatmap and latest commits above the repo list', 'bool']),
       field(site, ['features.spotlight', 'Spotlight search: a search button in the menu bar, also opened with ⌘K or /', 'bool']),
       field(site, ['features.commitNote', 'Notification with your latest commit, shown once per visit on the home page', 'bool']),
-      field(site, ['features.playground', 'FiveM playground under the featured script (nk_bodyguard only)', 'bool']),
+      field(site, ['features.playground', 'Playground on the FiveM page (nk_bodyguard only)', 'bool']),
       field(site, ['features.terminal', 'Hidden terminal, opened with the ` key', 'bool']),
       field(site, ['features.resume', 'Résumé page at /resume with a PDF made from this content (an uploaded PDF is used for the download instead, if you add one)', 'bool']),
       field(site, ['features.downloads', '"Download for Mac" buttons, shown for apps that have a release on GitHub', 'bool']),

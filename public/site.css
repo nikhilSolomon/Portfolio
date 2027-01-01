@@ -409,6 +409,14 @@ blockquote { font: italic 400 clamp(1.4rem, 2.3vw, 1.9rem)/1.25 var(--serif); pa
 .game:not(.webapp) > .game-shots > img { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
 .game > .game-shots.fit > img { object-fit: contain; object-position: center; }   /* wide panel pictures: show them whole */
 .game:not(.webapp) ~ .game:not(.webapp) { margin-top: 22px; }
+.game[id] { scroll-margin-top: 60px; }
+.fivem .lede { margin-bottom: clamp(28px, 4vw, 48px); }
+/* The two picture links under the short FiveM text on the home page */
+.fun { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.fun a { position: relative; display: block; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #0B0B0D; }
+.fun img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.fun a:hover img { transform: scale(1.02); }
+.fun b { position: absolute; left: 12px; bottom: 12px; padding: 5px 10px; border-radius: 8px; background: rgba(11, 11, 13, .85); color: #fff; font-size: 13.5px; font-weight: 600; }
 
 /* 404 suggestions */
 .nf .suggest { width: 100%; margin-top: 44px; }

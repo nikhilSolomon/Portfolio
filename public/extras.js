@@ -35,6 +35,7 @@
   const openApp = (name) => { const b = $(`.bar [data-pop="pop-${CSS.escape(name)}"]`); if (b) { scrollTo({ top: 0 }); b.click(); } else go('/#utilities'); };
   const items = [
     ...(X.nav || []).map(n => ({ kind: 'Section', title: n.label, sub: 'Jump to this part of the home page', run: () => go('/#' + n.id), key: n.id })),
+    ...((X.nav || []).some(n => n.id === 'games') ? [{ kind: 'Page', title: 'FiveM scripts', sub: 'Things I make for GTA, for fun', run: () => go('/fivem/'), key: 'fivem gta lua games hobby' }] : []),
     ...(F.resume ? [{ kind: 'Page', title: 'Résumé', sub: 'Experience, work and skills on one page, with a PDF', run: () => go('/resume/'), key: 'resume cv pdf download' }] : []),
     ...(X.projects || []).map(p => ({ kind: 'Case study', title: p.t, sub: p.s, run: () => go(p.h), key: p.h.split('/')[2] + ' ' + (p.g || []).join(' ') })),
     ...(X.apps || []).map(a => ({ kind: 'App demo', title: a.n, sub: a.d || 'Open the working demo', run: () => openApp(a.n), key: 'app utility demo' })),
