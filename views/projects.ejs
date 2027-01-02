@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main class="projects" id="top">
+  <div class="pp">
+    <div class="wrap">
+      <a class="back" href="/#side">← Back to the site</a>
+      <p class="mono">After hours</p>
+      <h1>Side projects</h1>
+      <p class="lede">The day job is on the home page. This is what I build in my own time, for problems I ran into myself, and all of it is read straight from GitHub.</p>
+    </div>
+  </div>
+  <% side.forEach((id, i) => { %><%- include('sections/' + id, { num: h.pad(i + 1) }) %>
+  <% }) %>
+</main>
+<%- include('partials/footer') %>

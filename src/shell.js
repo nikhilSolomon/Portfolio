@@ -6,6 +6,8 @@ export const headlineHtml = (h) => esc(h).replace(/\*([^*]+)\*/g, '<em>$1</em>')
 
 // Home page sections, in their default order. The admin can reorder and hide them (site.sections).
 export const SECTIONS = { work: 'Work', about: 'About', utilities: 'Side projects', games: 'FiveM', repos: 'Repos', guestbook: 'Guestbook', contact: 'Contact' };
+// Side work. These sections live on their own page (/projects/); the home page shows one short strip in their place.
+export const SIDE = ['utilities', 'games', 'repos'];
 export const PALETTES = ['ember', 'cobalt', 'forest', 'violet', 'rose', 'graphite'];
 export const LANG_COLORS = { Swift: '#F05138', Python: '#3572A5', JavaScript: '#E8D44D', TypeScript: '#3178C6', Lua: '#5B6CFF', HTML: '#E34C26', CSS: '#663399', Go: '#00ADD8', Kotlin: '#A97BFF', Java: '#B07219', Shell: '#89E051', 'C++': '#F34B7D', C: '#888888' };
 
@@ -50,7 +52,11 @@ export function buildShell({ site, projects, github, sb = null }) {
     month: (d) => new Date(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }),
     pad: (n) => String(n).padStart(2, '0')
   };
-  return { site, gh, projects, sections, features, nav: sections.map(id => ({ id, label: SECTIONS[id] })), look, h, sb };
+  // `side` is what /projects/ shows; `home` is the home page, with the strip (id "side") where the first side section sat.
+  const side = sections.filter(id => SIDE.includes(id));
+  const home = sections.filter(id => !SIDE.includes(id) || id === side[0]).map(id => SIDE.includes(id) ? 'side' : id);
+  const nav = home.map(id => id === 'side' ? { id, label: 'Side projects', href: '/projects/' } : { id, label: SECTIONS[id], href: '/#' + id });
+  return { site, gh, projects, sections, side, home, features, nav, look, h, sb };
 }
 
 export function homeData(s, siteUrl) {

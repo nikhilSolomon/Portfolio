@@ -1,5 +1,7 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
+<% if (side.length) { %><script>/* These sections moved to /projects/; old links to them still land in the right place. */
+(function () { var h = location.hash.slice(1); if (h === 'utilities' || h === 'games' || h === 'repos') location.replace('/projects/#' + h); })();</script><% } %>
 <%
   const utils = gh.utilities || [];
   const color = (l) => gh.colors[l] || '#999';
@@ -34,7 +36,7 @@
     </div>
   </section>
 
-  <% sections.forEach((id, i) => { %><%- include('sections/' + id, { num: h.pad(i + 1) }) %>
+  <% home.forEach((id, i) => { %><%- include('sections/' + id, { num: h.pad(i + 1) }) %>
   <% }) %>
 </main>
 <%- include('partials/footer') %>

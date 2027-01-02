@@ -4,13 +4,14 @@ import crypto from 'node:crypto';
 import { getSite, projects, messages, events } from '../db.js';
 import { sendContactEmail } from '../mailer.js';
 import { ogImage } from '../og.js';
-import { homeLocals, projectLocals, notFoundLocals, fivemLocals, sitemapXml, robotsTxt, md } from '../pages.js';
+import { homeLocals, projectLocals, notFoundLocals, fivemLocals, projectsLocals, sitemapXml, robotsTxt, md } from '../pages.js';
 
 const r = Router();
 const visitorId = (req) => crypto.createHash('sha256').update((req.ip || '') + '|' + (req.get('user-agent') || '') + '|' + new Date().toISOString().slice(0, 10)).digest('hex').slice(0, 16);
 const ipHash = (req) => crypto.createHash('sha256').update(req.ip || '').digest('hex').slice(0, 16);
 r.get('/', (req, res) => res.render('site', homeLocals(req.app.locals.siteUrl)));
 
+r.get('/projects', (req, res, next) => { const d = projectsLocals(req.app.locals.siteUrl); return d ? res.render('projects', d) : next(); });
 r.get('/fivem', (req, res, next) => { const d = fivemLocals(req.app.locals.siteUrl); return d ? res.render('fivem', d) : next(); });
 
 r.get('/work/:slug', (req, res, next) => {

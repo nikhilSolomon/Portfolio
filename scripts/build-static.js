@@ -22,7 +22,7 @@ const domain = new URL(siteUrl).hostname;
 const remote = (await pullContent(siteUrl)) || (sbOn() ? { site: DEFAULT_SITE, projects: DEFAULT_PROJECTS, source: 'the built-in defaults' } : null);
 if (remote) process.env.DATA_DIR = await fs.mkdtemp(path.join(os.tmpdir(), 'portfolio-build-'));
 const { DATA_DIR, seedIfEmpty, replaceContent, projects, getSite } = await import('../src/db.js');
-const { homeLocals, projectLocals, notFoundLocals, resumeLocals, fivemLocals, sitemapXml, robotsTxt, SECTIONS, PALETTES } = await import('../src/pages.js');
+const { homeLocals, projectLocals, notFoundLocals, resumeLocals, fivemLocals, projectsLocals, sitemapXml, robotsTxt, SECTIONS, PALETTES } = await import('../src/pages.js');
 const { ogImage } = await import('../src/og.js');
 const { syncGithub, githubData } = await import('../src/github.js');
 const { resumePdf } = await import('../src/resume.js');
@@ -44,6 +44,8 @@ const stamp = (html) => html.replace(/(href|src)="(\/(?:site|extras|mac|admin\/a
 const site = getSite(), list = projects.all();
 await write('index.html', stamp(await render('site', homeLocals(siteUrl))));
 for (const p of list) await write(`work/${p.slug}/index.html`, stamp(await render('project', projectLocals(p, siteUrl))));
+const side = projectsLocals(siteUrl);
+if (side) await write('projects/index.html', stamp(await render('projects', side)));
 const fivem = fivemLocals(siteUrl);
 if (fivem) await write('fivem/index.html', stamp(await render('fivem', fivem)));
 await write('404.html', stamp(await render('404', notFoundLocals('', siteUrl))));
@@ -100,7 +102,7 @@ await write('manifest.webmanifest', JSON.stringify({
   icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
   shortcuts: [...(features.resume ? [{ name: 'Résumé', url: '/resume/' }] : []), { name: 'Work', url: '/#work' }, { name: 'Contact', url: '/#contact' }]
 }));
-const core = ['/', ...(fivem ? ['/fivem/'] : []), ...(features.resume ? ['/resume/', '/resume.pdf'] : []), ...list.map(p => `/work/${p.slug}/`), `/site.css?v=${ver}`, `/site.js?v=${ver}`, `/extras.js?v=${ver}`, `/mac.js?v=${ver}`, '/manifest.webmanifest', '/icons/icon-192.png'];
+const core = ['/', ...(side ? ['/projects/'] : []), ...(fivem ? ['/fivem/'] : []), ...(features.resume ? ['/resume/', '/resume.pdf'] : []), ...list.map(p => `/work/${p.slug}/`), `/site.css?v=${ver}`, `/site.js?v=${ver}`, `/extras.js?v=${ver}`, `/mac.js?v=${ver}`, '/manifest.webmanifest', '/icons/icon-192.png'];
 await write('sw.js', features.offline
   ? (await fs.readFile(path.join(root, 'public', 'sw.js'), 'utf8')).replace("'__VERSION__'", json(ver)).replace("'__CORE__'", json(core))
   : `// Offline support is switched off: remove any copy an earlier visit installed.\nself.addEventListener('install', () => self.skipWaiting());\nself.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => self.registration.unregister())));\n`);

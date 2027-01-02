@@ -5,7 +5,7 @@
    const full = games.filter((g, i) => !i || ((g.shots || []).length && (g.points || []).length)), rest = games.filter(g => !full.includes(g)); %>
 <main class="pp fivem" id="top">
   <div class="wrap">
-    <a class="back" href="/#games">← Back to the site</a>
+    <a class="back" href="<%= side.includes('games') ? '/projects/#games' : '/' %>">← Back to side projects</a>
     <p class="mono">Just for fun</p>
     <h1>My FiveM scripts</h1>
     <p class="lede">FiveM lets people run their own GTA V servers and change how the game works. I run a small one as a hobby and write scripts for it in Lua. Nothing serious, just things I wanted to see in the game.</p>

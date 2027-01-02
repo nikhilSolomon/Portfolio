@@ -207,6 +207,19 @@ html.js .rv.in { opacity: 1; transform: none; }
 .util p { color: var(--ink-2); font-size: 15.5px; line-height: 1.5; flex: 1; }
 .util .cta { margin-top: 6px; }
 
+/* Home page strip: one small tile per side project, standing in for the sections that live on /projects/. */
+.side-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; margin-bottom: 28px; }
+.side-tile { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); transition: border-color .2s, transform .2s; }
+.side-tile:hover { border-color: var(--ink); transform: translateY(-2px); }
+.side-tile .app-ic.sm { width: 40px; height: 40px; }
+.side-tile .app-ic.sm > b.word { font: 600 11px/1 var(--mono); letter-spacing: .02em; }
+.side-text { display: grid; gap: 2px; min-width: 0; }
+.side-text b { font-weight: 600; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-text small { color: var(--ink-2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The side projects page: a page heading, then the same sections the home page used to carry. */
+.projects > .pp { padding-bottom: clamp(36px, 5vw, 64px); }
+.util[id] { scroll-margin-top: 60px; }
+
 /* A menu bar app whose repo has a cover screenshot: one wide card above the tiles (reuses the .game card). */
 .utils-wide { display: grid; gap: 18px; margin-bottom: 18px; }
 .util-id { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }

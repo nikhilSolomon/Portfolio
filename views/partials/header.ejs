@@ -12,7 +12,7 @@
   <nav class="bar-l" aria-label="Primary">
     <a class="bar-logo" href="/#top" aria-label="Home"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 9h18"/></svg></a>
     <a class="bar-app" href="/#top"><%= site.name %></a>
-    <% nav.forEach(n => { %><a class="bar-link" href="/#<%= n.id %>"><%= n.label %></a><% }) %>
+    <% nav.forEach(n => { %><a class="bar-link" href="<%= n.href %>"><%= n.label %></a><% }) %>
   </nav>
   <div class="bar-r">
     <% utils.forEach(u => { %>
@@ -88,7 +88,7 @@
 </div>
 
 <div class="pop" id="pop-menu" role="dialog" aria-label="Menu" hidden>
-  <nav class="pop-nav"><% nav.forEach(n => { %><a href="/#<%= n.id %>"><%= n.label %></a><% }) %></nav>
+  <nav class="pop-nav"><% nav.forEach(n => { %><a href="<%= n.href %>"><%= n.label %></a><% }) %></nav>
 </div>
 
 <div id="desk">

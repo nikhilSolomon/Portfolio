@@ -1,0 +1,29 @@
+  <% /* The home page's short stand-in for the side work, which has its own page (/projects/). One small tile per thing. */
+     const tiles = [];
+     if (side.includes('utilities')) {
+       (gh.utilities || []).forEach(u => tiles.push({ repo: u.name, title: u.name, icon: u.icon, note: 'Mac app' + (u.category ? ' · ' + u.category : ''), href: '/projects/#' + u.name }));
+       (gh.desktop || []).forEach(d => tiles.push({ repo: d.name, title: d.title || d.name, icon: d.icon, note: d.platform + ' app', href: '/projects/#' + d.name }));
+       (gh.webapps || []).forEach(w => tiles.push({ repo: w.name, title: w.title || w.name, icon: w.icon, note: 'Web app · live', href: '/projects/#' + w.name }));
+     }
+     const games = side.includes('games') ? (gh.games || []) : [];
+     if (games.length) tiles.push({ title: 'FiveM scripts', mark: 'GTA', note: games.length + (games.length === 1 ? ' script' : ' scripts') + ' for GTA V', href: '/fivem/' });
+     if (side.includes('repos')) tiles.push({ title: 'All my repos', mark: '{ }', note: gh.repos.length + ' public repos', href: '/projects/#repos' });
+  %>
+  <section id="side">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <span class="mono"><%= num %> / After hours</span>
+        <h2>Side projects, <em>in short.</em></h2>
+        <p>Outside the day job I build small tools for problems I ran into myself. <% if ((gh.utilities || []).length) { %>The Mac apps have working demos in the bar at the top. <% } %>The rest is on its own page.</p>
+      </header>
+      <div class="side-tiles rv">
+        <% tiles.forEach(t => { %>
+        <a class="side-tile" href="<%= t.href %>"<% if (t.repo) { %> data-repo="<%= t.repo %>"<% } %> data-cta="side: <%= t.title %>">
+          <span class="app-ic sm"><% if (t.icon) { %><img src="<%= t.icon %>" alt="" width="56" height="56" loading="lazy"><% } else { %><b<%- t.mark ? ' class="word"' : '' %>><%= t.mark || t.title[0] %></b><% } %></span>
+          <span class="side-text"><b><%= t.title %></b><small><%= t.note %></small></span>
+        </a>
+        <% }) %>
+      </div>
+      <div class="cta"><a class="btn primary" href="/projects/" data-cta="projects"><span>All side projects →</span></a></div>
+    </div>
+  </section>

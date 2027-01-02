@@ -176,7 +176,7 @@
       // The apps sit in a dock instead of flying about.
       // One tile per app: its own icon where the repo has one, otherwise its menu bar glyph on an accent tile.
       const things = $$('.bar [data-util]').map(btn => { const name = btn.title || (btn.dataset.pop || '').replace('pop-', '');
-        const pic = $('#utilities [data-repo="' + CSS.escape(name) + '"] .app-ic img') || $('img', btn), glyph = $('svg', btn);
+        const pic = $('main [data-repo="' + CSS.escape(name) + '"] .app-ic img') || $('img', btn), glyph = $('svg', btn);
         if (pic) { const i = el('img'); i.src = pic.src; i.alt = ''; return i; }
         if (glyph) { const t = el('span', 'ss-tile'); t.append(glyph.cloneNode(true)); return t; }
         return el('b', 'ss-tile', name[0] || ''); }).slice(0, 7);

@@ -10,7 +10,7 @@
       <% if (wideUtils.length) { %>
       <div class="utils-wide">
         <% wideUtils.forEach(u => { %>
-        <article class="game webapp util-wide rv" data-repo="<%= u.name %>">
+        <article class="game webapp util-wide rv" id="<%= u.name %>" data-repo="<%= u.name %>">
           <a class="game-shots" href="<%= u.cover %>" target="_blank" rel="noopener" aria-label="<%= u.name %> screenshot, full size">
             <img src="<%= u.cover %>" alt="<%= u.name %> screenshot" width="2000" height="1250" loading="lazy">
           </a>
@@ -32,7 +32,7 @@
       <% } %>
       <div class="utils">
         <% tileUtils.forEach(u => { %>
-        <article class="util rv" data-repo="<%= u.name %>">
+        <article class="util rv" id="<%= u.name %>" data-repo="<%= u.name %>">
           <div class="util-art">
             <span class="app-ic"><% if (u.icon) { %><img src="<%= u.icon %>" alt="<%= u.name %> app icon" width="128" height="128" loading="lazy"><% } else { %><b><%= u.name[0] %></b><% } %></span>
           </div>
@@ -60,7 +60,7 @@
           <p>Windows tools, made the same way: for a problem I ran into myself.</p>
         </header>
         <% desktop.forEach(d => { const title = d.title || d.name; %>
-        <article class="game webapp util-wide rv" data-repo="<%= d.name %>">
+        <article class="game webapp util-wide rv" id="<%= d.name %>" data-repo="<%= d.name %>">
           <% if (d.cover) { %>
           <a class="game-shots" href="<%= d.cover %>" target="_blank" rel="noopener" aria-label="<%= title %> screenshot, full size">
             <img src="<%= d.cover %>" alt="<%= title %> screenshot" width="2000" height="1250" loading="lazy">
@@ -88,7 +88,7 @@
           <p>Web apps I host on this site. Each one opens right here and runs entirely in your browser.</p>
         </header>
         <% webapps.forEach(w => { const title = w.title || w.name; %>
-        <article class="game webapp rv" data-repo="<%= w.name %>">
+        <article class="game webapp rv" id="<%= w.name %>" data-repo="<%= w.name %>">
           <% if (w.cover) { %>
           <a class="game-shots" href="<%= w.homepage %>" target="_blank" rel="noopener" data-cta="Open <%= title %> (picture)" aria-label="Open <%= title %>">
             <img src="<%= w.cover %>" alt="<%= title %> screenshot" width="1440" height="900" loading="lazy">
